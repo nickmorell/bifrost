@@ -120,10 +120,12 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
     }
 
     /// Their profile links as small buttons, each with the site's icon when it has
-    /// one, that open in the browser.
+    /// one, that open in the browser. Links to support them (Ko-fi, Patreon and
+    /// the like) are tinted, as in the Bluesky app.
     fn links(&self, links: Vec<ProfileLink>) -> Row<'a, M> {
         let mut out = Row::new().spacing(gap::S).align_y(Alignment::Center);
         for link in links {
+            let support = link.support().is_some();
             let icon: Element<'a, M> = match self.host.picture(link.icon.as_deref()) {
                 Some(pic) => ui::picture(
                     pic,
@@ -131,15 +133,23 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
                     theme::icon_size::M,
                     theme::radius::S,
                 ),
+                None if support => {
+                    ui::icon(Icon::HeartFilled, theme::icon_size::S, theme::Tone::Accent)
+                }
                 None => ui::icon(Icon::Link, theme::icon_size::S, theme::Tone::Faint),
             };
             let label = row![icon, text(link.label()).size(size::SMALL)]
                 .spacing(gap::XS + 2.0)
                 .align_y(Alignment::Center);
+            let style = if support {
+                theme::support
+            } else {
+                theme::ghost
+            };
             out = out.push(ui::tip(
                 button(label)
                     .padding([gap::XS, gap::S])
-                    .style(theme::ghost)
+                    .style(style)
                     .on_press(self.msg(Msg::OpenUrl(link.url.clone()))),
                 link.url,
             ));

@@ -137,6 +137,22 @@ pub fn danger(theme: &Theme, status: button::Status) -> button::Style {
     button_base(Some(alpha(p.danger, a)), p.danger, radius::PILL)
 }
 
+/// A link to support someone (tips, memberships, a shop): tinted with the accent,
+/// the same everywhere, so people learn what it means.
+pub fn support(theme: &Theme, status: button::Status) -> button::Style {
+    let p = palette(theme);
+    let a = match status {
+        button::Status::Hovered => 1.6,
+        button::Status::Pressed => 2.2,
+        _ => 1.0,
+    };
+    let bg = Color {
+        a: (p.accent_soft.a * a).min(1.0),
+        ..p.accent_soft
+    };
+    button_base(Some(bg), p.accent, radius::S)
+}
+
 /// Sidebar navigation item.
 pub fn nav(active: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |theme, status| {
