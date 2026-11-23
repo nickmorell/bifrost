@@ -30,4 +30,18 @@ ignore = [
     { id = "RUSTSEC-2026-0489", reason = "zone-file parsing, which BiFrost never does" },
     { id = "RUSTSEC-2026-0490", reason = "zone-file parsing, which BiFrost never does" },
     { id = "RUSTSEC-2026-0491", reason = "DNS answers come over HTTPS from our chosen resolver; fix needs atrium-identity to move to hickory 0.26" },
+    # hickory-proto 0.24 (same path again): seven flaws in DNSSEC validation. BiFrost
+    # builds hickory-proto with no features, so its DNSSEC code isn't compiled in at
+    # all. Remove these once atrium-identity moves to hickory 0.26.
+    { id = "RUSTSEC-2026-0505", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    { id = "RUSTSEC-2026-0511", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    { id = "RUSTSEC-2026-0512", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    { id = "RUSTSEC-2026-0530", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    { id = "RUSTSEC-2026-0531", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    { id = "RUSTSEC-2026-0550", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    { id = "RUSTSEC-2026-0551", reason = "DNSSEC validation, not compiled in (hickory-proto has no features enabled)" },
+    # chrono is marked unmaintained (no fix, no known flaw). BiFrost uses it for
+    # dates throughout; moving to jiff or time is its own change. Remove this once
+    # that is done.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained, no known vulnerability; replacing it is a separate change" },
 ]

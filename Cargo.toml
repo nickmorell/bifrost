@@ -39,7 +39,7 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 tokio = { version = "1.53.2", features = ["fs", "macros", "rt-multi-thread", "sync", "time"] }
 sys-locale = "0.3.2"
 unicode-segmentation = "1.13.3"
-url = "2.5.8"
+url = "2.5.9"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 iced = { version = "0.14", default-features = false, features = ["x11", "wayland"] }
