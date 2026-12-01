@@ -6,7 +6,7 @@ rust-version = "1.92"
 default-run = "bifrost"
 
 [dependencies]
-atrium-api = { version = "0.25", default-features = false, features = ["agent", "bluesky"] }
+atrium-api = { version = "0.26", default-features = false, features = ["agent", "bluesky"] }
 atrium-common = "0.1"
 atrium-identity = { version = "0.1.9", features = ["doh-handle-resolver"] }
 atrium-oauth = { version = "0.1.7", default-features = false }
