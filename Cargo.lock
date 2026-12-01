@@ -328,6 +328,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "atrium-api"
+version = "0.26.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b0b9945dc5f78b415822cd89a5b5823da949df1c6b698fcd3f9aa3a6f6631d92"
+dependencies = [
+ "atrium-common",
+ "atrium-xrpc",
+ "chrono",
+ "http",
+ "ipld-core",
+ "langtag",
+ "regex",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "trait-variant",
+]
+
+[[package]]
 name = "atrium-common"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -348,7 +369,7 @@ version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c11c7225bc15376200cbb81fb9c91a9ce8000edac76484dc636cca2ec200f673"
 dependencies = [
- "atrium-api",
+ "atrium-api 0.25.8",
  "atrium-common",
  "atrium-xrpc",
  "hickory-proto",
@@ -365,7 +386,7 @@ version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8d027eb47a804181f5a0632cf0af816227a89a64aa0c1ac99e92e999dcc4939b"
 dependencies = [
- "atrium-api",
+ "atrium-api 0.25.8",
  "atrium-common",
  "atrium-identity",
  "atrium-xrpc",
@@ -480,7 +501,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 name = "bifrost"
 version = "0.1.5"
 dependencies = [
- "atrium-api",
+ "atrium-api 0.26.0",
  "atrium-common",
  "atrium-identity",
  "atrium-oauth",
