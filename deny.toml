@@ -11,7 +11,7 @@ ignore = [
     # hickory-proto 0.24 (via atrium-identity's DNS-over-HTTPS handle resolver):
     # slow name compression when *encoding* a message with many records.
     # BiFrost only encodes its own one-question TXT lookups, so a server can't
-    # trigger it. The fix is in 0.26, which atrium-identity 0.1.9 doesn't allow;
+    # trigger it. The fix is in 0.26, which atrium-identity (0.2.0 too) doesn't allow;
     # remove this once atrium moves.
     { id = "RUSTSEC-2026-0119", reason = "only encodes our own single-question queries; fix needs atrium-identity to move to hickory 0.26" },
     # crypto-bigint 0.5 (via atrium-oauth's elliptic-curve 0.13, for the DPoP key
