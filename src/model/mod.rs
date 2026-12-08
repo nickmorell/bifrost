@@ -28,6 +28,7 @@ mod notification;
 mod post;
 mod prefs;
 mod privacy;
+mod support;
 mod translation;
 
 pub use actor::{

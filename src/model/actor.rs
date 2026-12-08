@@ -145,12 +145,20 @@ pub struct ProfileLink {
 }
 
 impl ProfileLink {
-    /// Its title, or the site it goes to when it has none.
+    /// Its title, or what it is when it has none: "Support on Ko-fi" or the site.
     pub fn label(&self) -> String {
         match self.title.as_deref().map(str::trim) {
             Some(t) if !t.is_empty() => t.to_string(),
-            _ => site_of(&self.url),
+            _ => match self.support() {
+                Some(site) => format!("Support on {site}"),
+                None => site_of(&self.url),
+            },
         }
+    }
+
+    /// The support site it goes to (tips, memberships, a shop), such as "Ko-fi".
+    pub fn support(&self) -> Option<&'static str> {
+        super::support::support_site(&self.url)
     }
 }
 
@@ -284,6 +292,25 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(old.shown_links()[0].url, "https://old.test");
+    }
+
+    #[test]
+    fn a_support_link_without_a_title_says_where_it_supports() {
+        let link = |url: &str, title: Option<&str>| ProfileLink {
+            record: None,
+            url: url.to_string(),
+            title: title.map(str::to_string),
+            icon: None,
+            labels: Vec::new(),
+        };
+        let tips = link("https://ko-fi.com/someone", None);
+        assert_eq!(tips.support(), Some("Ko-fi"));
+        assert_eq!(tips.label(), "Support on Ko-fi");
+        assert_eq!(
+            link("https://ko-fi.com/someone", Some("Tip jar")).label(),
+            "Tip jar"
+        );
+        assert_eq!(link("https://ko-fi.com", None).label(), "ko-fi.com");
     }
 
     #[test]
