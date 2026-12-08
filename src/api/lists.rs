@@ -118,7 +118,10 @@ impl Client {
 
     /// Deletes a list and the records that put people on it.
     pub async fn delete_list(&self, uri: &str) -> Result<(), ApiError> {
-        let items = self.list_members(uri, 5000).await.unwrap_or_default();
+        // atrium 0.26's calls make this future large, so it goes on the heap.
+        let items = Box::pin(self.list_members(uri, 5000))
+            .await
+            .unwrap_or_default();
         let deletes: Vec<Value> = items
             .iter()
             .filter_map(|i| delete_write(&i.uri))
@@ -275,7 +278,7 @@ impl Client {
     /// Deletes a starter pack, its list and the list's entries.
     pub async fn delete_starter_pack(&self, uri: &str, list: Option<&str>) -> Result<(), ApiError> {
         if let Some(list) = list {
-            self.delete_list(list).await?;
+            Box::pin(self.delete_list(list)).await?;
         }
         self.delete(uri).await
     }
