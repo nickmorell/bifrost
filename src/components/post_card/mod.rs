@@ -194,6 +194,8 @@ pub struct Header<'a> {
     pub large: bool,
     /// A verification check after the name: `Some(true)` for a trusted verifier.
     pub verified: Option<bool>,
+    /// A robot after the name, for an account its owner marked as automated.
+    pub automated: bool,
     /// The width of the post.
     pub width: f32,
 }
@@ -212,6 +214,9 @@ pub fn header<'a, M: Clone + 'a>(h: Header<'a>, on_name: M) -> Element<'a, M> {
     if h.verified.is_some() {
         room -= icon_size::S + gap::S;
     }
+    if h.automated {
+        room -= icon_size::S + gap::S;
+    }
     let name_max = (room * 0.6 / char_width(name_size)) as usize;
     let name = shorten(h.name, name_max.max(8));
     room -= name.chars().count() as f32 * char_width(name_size);
@@ -223,6 +228,9 @@ pub fn header<'a, M: Clone + 'a>(h: Header<'a>, on_name: M) -> Element<'a, M> {
     let mut r = row![name].spacing(gap::S).align_y(Alignment::Center);
     if let Some(verifier) = h.verified {
         r = r.push(super::verified(verifier, icon_size::S));
+    }
+    if h.automated {
+        r = r.push(super::automated(icon_size::S));
     }
     // Too little room for a useful part of the handle: the name stands alone.
     if handle_max >= 8 {
@@ -272,6 +280,7 @@ mod tests {
                     time: Some(("5m".into(), "Oct 4".into())),
                     large: false,
                     verified: Some(false),
+                    automated: true,
                     width: 680.0,
                 },
                 Msg::Profile,
@@ -321,6 +330,7 @@ mod tests {
                 time: None,
                 large: true,
                 verified: None,
+                automated: false,
                 width: 300.0,
             },
             (),

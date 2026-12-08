@@ -108,13 +108,16 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         col.push(self.actions(p).wrap()).into()
     }
 
-    /// Their name, with its verification check.
+    /// Their name, with its verification check and the robot of an automated account.
     fn name_line(&self, p: &'a Profile) -> Row<'a, M> {
         let mut line = row![text(p.name()).size(size::TITLE + 2.0).font(theme::BOLD)]
             .spacing(gap::S)
             .align_y(Alignment::Center);
         if let Some(verifier) = crate::features::badge(p.verified(), self.badges) {
             line = line.push(ui::verified(verifier, theme::icon_size::L));
+        }
+        if p.automated() {
+            line = line.push(ui::automated(theme::icon_size::L));
         }
         line
     }
