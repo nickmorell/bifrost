@@ -3,6 +3,7 @@
 use crate::app::util::avatar;
 use crate::app::{App, Message, ProfileTab, Route, compose, nav};
 use crate::components::{self as ui, Icon, icon, nav_item};
+use crate::features::Pictures;
 use crate::features::settings::UpdateCheck;
 use crate::theme::icon_size;
 use crate::theme::{self, Tone, gap, layout, size};
@@ -112,9 +113,15 @@ impl App {
             col = col.push(update);
         }
         if let Some(me) = &self.me {
-            let mut who = row![avatar(self, me.avatar.as_deref(), 30.0)]
-                .spacing(gap::S + 2.0)
-                .align_y(Alignment::Center);
+            // Your picture in a red ring while you are live, as the Bluesky app shows it.
+            let now = chrono::Utc::now().to_rfc3339();
+            let pic: Element<'_, Message> =
+                if me.status.as_ref().and_then(|s| s.live_now(&now)).is_some() {
+                    ui::live_avatar(self.picture(me.avatar.as_deref()), 30.0)
+                } else {
+                    avatar(self, me.avatar.as_deref(), 30.0)
+                };
+            let mut who = row![pic].spacing(gap::S + 2.0).align_y(Alignment::Center);
             if !rail {
                 who = who.push(
                     column![
