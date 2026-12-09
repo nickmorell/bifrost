@@ -76,7 +76,8 @@ impl<'a, P: Pictures> View<'a, P> {
 }
 
 /// One account: picture, name (with its verification check when `badges`, and a
-/// robot when its owner marked it automated) and handle. Clicking it opens the profile.
+/// robot when its owner marked it automated) and handle, with the picture in a red
+/// ring while they are live. Clicking it opens the profile.
 pub fn person<'a>(pictures: &impl Pictures, a: &'a Author, badges: bool) -> Element<'a, Msg> {
     let mut name = row![text(a.name()).size(size::BODY).font(theme::SEMIBOLD)]
         .spacing(gap::XS + 2.0)
@@ -89,7 +90,7 @@ pub fn person<'a>(pictures: &impl Pictures, a: &'a Author, badges: bool) -> Elem
     }
     button(
         row![
-            ui::avatar(pictures.picture(a.avatar.as_deref()), 40.0),
+            crate::features::row_avatar(pictures, a, 40.0),
             column![name, ui::faint(format!("@{}", a.handle)),].spacing(gap::XXS),
         ]
         .spacing(gap::M)

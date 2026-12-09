@@ -224,7 +224,7 @@ fn person<'a>(
 ) -> Element<'a, Msg> {
     let body = button(
         row![
-            ui::avatar(host.picture(a.avatar.as_deref()), 40.0),
+            crate::features::row_avatar(host, a, 40.0),
             column![
                 text(a.name()).size(size::BODY).font(theme::SEMIBOLD),
                 ui::faint(format!("@{}", a.handle)),

@@ -41,6 +41,26 @@ pub fn badge(v: Option<Verified>, show: bool) -> Option<bool> {
     v.filter(|_| show).map(|v| v == Verified::Verifier)
 }
 
+/// An account's picture in a list row, in a red ring while they are streaming live,
+/// as the Bluesky app shows it.
+pub fn row_avatar<'a, M: 'a>(
+    pictures: &impl Pictures,
+    a: &crate::model::Author,
+    size: f32,
+) -> iced::Element<'a, M> {
+    let pic = pictures.picture(a.avatar.as_deref());
+    let now = || chrono::Utc::now().to_rfc3339();
+    let live = a
+        .status
+        .as_ref()
+        .is_some_and(|s| s.live_now(&now()).is_some());
+    if live {
+        crate::components::live_avatar(pic, size)
+    } else {
+        crate::components::avatar(pic, size)
+    }
+}
+
 /// What a feature's views need from the app around them.
 pub trait Pictures {
     /// The picture at `url` as far as it has got, or `None` when there is none or it
