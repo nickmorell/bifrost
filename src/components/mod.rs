@@ -27,7 +27,7 @@ mod text;
 pub mod video_player;
 
 pub use avatar::{Frames, Picture, animation_fit, avatar, feed_avatar, live_avatar, mark, picture};
-pub use badge::verified;
+pub use badge::{automated, verified};
 pub use brand::brand_mark;
 pub use button::{
     action, danger, danger_icon_action, ghost, hand, icon_action, icon_button, icon_toggle,

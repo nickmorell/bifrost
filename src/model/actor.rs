@@ -32,6 +32,15 @@ pub struct Author {
     pub verification: Option<Verification>,
 }
 
+/// Whether the account's owner marked it as automated: their own "bot" label, the
+/// one the Bluesky app shows a robot for. A "bot" label from anyone else doesn't
+/// count.
+fn marked_automated(did: &Did, labels: &[Label]) -> bool {
+    labels
+        .iter()
+        .any(|l| !l.neg && l.val == "bot" && l.src == did.as_str())
+}
+
 /// Whether trusted verifiers (Bluesky and the organisations it trusts) verified an
 /// account, and whether it may verify others.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -83,6 +92,11 @@ pub struct Germ {
 impl Author {
     pub fn verified(&self) -> Option<Verified> {
         self.verification.as_ref()?.badge()
+    }
+
+    /// Whether its owner marked the account as automated.
+    pub fn automated(&self) -> bool {
+        marked_automated(&self.did, &self.labels)
     }
 
     /// Display name if set and non-empty, otherwise the handle.
@@ -203,6 +217,11 @@ impl Profile {
         self.verification.as_ref()?.badge()
     }
 
+    /// Whether its owner marked the account as automated.
+    pub fn automated(&self) -> bool {
+        marked_automated(&self.did, &self.labels)
+    }
+
     /// Their pronouns, when set.
     pub fn pronouns(&self) -> Option<&str> {
         self.pronouns
@@ -292,6 +311,20 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(old.shown_links()[0].url, "https://old.test");
+    }
+
+    #[test]
+    fn only_the_owner_can_mark_an_account_automated() {
+        let with = |labels: serde_json::Value| -> Author {
+            serde_json::from_value(json!({
+                "did": "did:plc:a", "handle": "a.test", "labels": labels
+            }))
+            .unwrap()
+        };
+        assert!(with(json!([{"src": "did:plc:a", "val": "bot"}])).automated());
+        assert!(!with(json!([{"src": "did:plc:mod", "val": "bot"}])).automated());
+        assert!(!with(json!([{"src": "did:plc:a", "val": "bot", "neg": true}])).automated());
+        assert!(!with(json!([])).automated());
     }
 
     #[test]

@@ -75,14 +75,17 @@ impl<'a, P: Pictures> View<'a, P> {
     }
 }
 
-/// One account: picture, name (with its verification check when `badges`) and
-/// handle. Clicking it opens the profile.
+/// One account: picture, name (with its verification check when `badges`, and a
+/// robot when its owner marked it automated) and handle. Clicking it opens the profile.
 pub fn person<'a>(pictures: &impl Pictures, a: &'a Author, badges: bool) -> Element<'a, Msg> {
     let mut name = row![text(a.name()).size(size::BODY).font(theme::SEMIBOLD)]
         .spacing(gap::XS + 2.0)
         .align_y(Alignment::Center);
     if let Some(verifier) = crate::features::badge(a.verified(), badges) {
         name = name.push(ui::verified(verifier, icon_size::S));
+    }
+    if a.automated() {
+        name = name.push(ui::automated(icon_size::S));
     }
     button(
         row![

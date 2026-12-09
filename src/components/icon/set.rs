@@ -69,6 +69,8 @@ pub enum Icon {
     Calendar,
     Computer,
     Apps,
+    /// An account its owner marked as automated.
+    Robot,
     /// A verified account: a filled circle with a check.
     Verified,
     /// A trusted verifier: a filled rosette with a check.
@@ -264,6 +266,10 @@ impl Icon {
             ),
             Icon::Computer => (
                 r#"<path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z" /> <path d="M7 20h10" /> <path d="M9 16v4" /> <path d="M15 16v4" />"#,
+                false,
+            ),
+            Icon::Robot => (
+                r#"<path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /> <path d="M12 2v2" /> <path d="M9 12v9" /> <path d="M15 12v9" /> <path d="M5 16l4 -2" /> <path d="M15 14l4 2" /> <path d="M9 18h6" /> <path d="M10 8v.01" /> <path d="M14 8v.01" />"#,
                 false,
             ),
             Icon::Verified => (
