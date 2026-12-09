@@ -5,7 +5,7 @@ use crate::api::richtext::grapheme_len;
 use crate::components::{self as ui, Icon, full_time, ghost, icon, popover, status};
 use crate::features::chat::Msg;
 use crate::features::chat::load::input_id;
-use crate::features::chat::state::{MAX_MESSAGE, REACTIONS};
+use crate::features::chat::state::MAX_MESSAGE;
 use crate::model::{ChatMessage, Convo, Embed, EmbeddedRecord};
 use crate::theme::icon_size;
 use crate::theme::{self, Tone, gap, radius, size};
@@ -120,6 +120,12 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
             .style(theme::primary)
             .on_press_maybe(can_send.then(|| self.msg(Msg::Send(id.into())))),
         );
+        if let Some(m) = thread.and_then(|t| {
+            let r = t.replying.as_deref()?;
+            t.messages.iter().find(|m| m.id == r)
+        }) {
+            bottom = bottom.push(self.replying_bar(id, m, convo));
+        }
         bottom = bottom.push(compose);
 
         column![
@@ -178,6 +184,9 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         if m.is_deleted() {
             bubble = bubble.push(ui::faint("Message deleted").size(size::BODY));
         } else {
+            if let Some(parent) = &m.reply_to {
+                bubble = bubble.push(self.replied(parent, convo));
+            }
             if !m.body.text.is_empty() {
                 bubble = bubble.push(self.host.rich_text(&m.body));
             }
@@ -296,64 +305,6 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         container(r)
             .padding(Padding::ZERO.left(gap::S).right(gap::S + 26.0))
             .into()
-    }
-
-    /// A message's menu: quick reactions, Copy text and Delete for you.
-    fn menu(&self, convo_id: &'a str, m: &'a ChatMessage) -> Element<'a, M> {
-        let mut emoji = Row::new().spacing(gap::XXS);
-        for value in REACTIONS {
-            let by_me = m
-                .reactions
-                .iter()
-                .any(|r| r.value == value && r.sender.did == *self.me);
-            emoji = emoji.push(
-                button(text(value).size(size::EMOJI + 4.0))
-                    .padding([gap::XS, gap::S - 2.0])
-                    .style(theme::pill(by_me))
-                    .on_press(self.msg(Msg::React(
-                        convo_id.into(),
-                        m.id.clone(),
-                        value.into(),
-                        !by_me,
-                    ))),
-            );
-        }
-        let item = |i: Icon, label: &'a str, tint: Tone, msg: M| {
-            button(
-                row![
-                    icon(i, icon_size::SM, tint),
-                    text(label).size(size::SMALL).style(theme::tone(tint))
-                ]
-                .spacing(gap::S)
-                .align_y(Alignment::Center),
-            )
-            .width(Length::Fill)
-            .padding([gap::S, gap::M - 2.0])
-            .style(theme::row_button)
-            .on_press(msg)
-        };
-        container(
-            column![
-                container(emoji).padding(gap::XS),
-                item(
-                    Icon::Copy,
-                    "Copy text",
-                    Tone::Text,
-                    self.msg(Msg::CopyText(m.body.text.clone()))
-                ),
-                item(
-                    Icon::Trash,
-                    "Delete for you",
-                    Tone::Danger,
-                    self.msg(Msg::Delete(convo_id.into(), m.id.clone()))
-                ),
-            ]
-            .spacing(gap::XXS)
-            .width(250),
-        )
-        .padding(gap::XS)
-        .style(theme::overlay)
-        .into()
     }
 }
 

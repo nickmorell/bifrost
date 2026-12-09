@@ -38,6 +38,7 @@ impl ChatApi for Fake {
         _: &str,
         _: &str,
         _: Option<StrongRef>,
+        _: Option<String>,
     ) -> impl Future<Output = Result<ChatMessage, ApiError>> + Send {
         none()
     }

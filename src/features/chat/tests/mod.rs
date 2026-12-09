@@ -256,3 +256,30 @@ fn a_chat_shows_its_messages_and_request_buttons() {
         [Msg::Accept(id)] if id == "c1"
     ));
 }
+
+#[test]
+fn replying_is_kept_until_the_reply_is_sent() {
+    let mut chats = Chats::default();
+    let _ = events(
+        &mut chats,
+        Some("c"),
+        Msg::Reply("c".into(), Some("m1".into())),
+    );
+    assert_eq!(chats.threads["c"].replying.as_deref(), Some("m1"));
+    let _ = events(&mut chats, Some("c"), Msg::Draft("c".into(), "yes".into()));
+    let sent = msg("m2", ME, "2026-12-09T10:00:00Z");
+    let _ = events(
+        &mut chats,
+        Some("c"),
+        Msg::Sent("c".into(), Ok(Box::new(sent))),
+    );
+    assert_eq!(chats.threads["c"].replying, None);
+
+    let _ = events(
+        &mut chats,
+        Some("c"),
+        Msg::Reply("c".into(), Some("m1".into())),
+    );
+    let _ = events(&mut chats, Some("c"), Msg::Reply("c".into(), None));
+    assert_eq!(chats.threads["c"].replying, None);
+}

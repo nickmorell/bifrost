@@ -4,6 +4,7 @@
 
 mod dialogs;
 mod list;
+mod menu;
 mod thread;
 
 use super::message::Msg;

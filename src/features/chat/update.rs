@@ -1,6 +1,7 @@
 //! Handling the chat feature's messages for the chat list and an open chat.
 
 use super::Out;
+use super::load::input_id;
 use super::message::{Ctx, Event, Msg};
 use super::state::{Chats, Fetch, LOAD_OLDER_AT, MAX_MESSAGE, merge};
 use crate::api::ApiError;
@@ -79,6 +80,16 @@ impl Chats {
                 self.threads.entry(id).or_default().draft = text;
                 Update::none()
             }
+            Msg::Reply(id, message) => {
+                self.menu = None;
+                let focus = message.is_some();
+                self.threads.entry(id.clone()).or_default().replying = message;
+                if focus {
+                    Update::task(iced::widget::operation::focus(input_id(&id)))
+                } else {
+                    Update::none()
+                }
+            }
             Msg::Send(id) => {
                 self.active_at = Some(Instant::now());
                 let t = self.threads.entry(id.clone()).or_default();
@@ -87,10 +98,11 @@ impl Chats {
                     return Update::none();
                 }
                 t.sending = true;
+                let reply_to = t.replying.clone();
                 let api = api.clone();
                 let i = id.clone();
                 Update::task(Task::perform(
-                    async move { api.send_message(&i, &text, None).await },
+                    async move { api.send_message(&i, &text, None, reply_to).await },
                     move |r| Msg::Sent(id.clone(), r.map(Box::new)),
                 ))
             }
@@ -101,6 +113,7 @@ impl Chats {
                     Ok(m) => {
                         let m = *m;
                         t.draft.clear();
+                        t.replying = None;
                         merge(&mut t.messages, vec![m.clone()]);
                         if let Some(mut c) = self.convos.get(&id).cloned() {
                             c.last_message = Some(m);
