@@ -174,6 +174,7 @@ fn actions<'a>(
     let reposted = post.viewer.repost.is_some();
     let bookmarked = post.viewer.bookmarked;
     let count = |n: u64| (n > 0).then(|| compact(n));
+    let tally = |n: u64| (!app.settings.hide_counts).then(|| count(n)).flatten();
     let uri = &post.uri;
     let quote_off = post.viewer.embedding_disabled;
     let toggle = |on: bool| if on { Toggle::Off } else { Toggle::On };
@@ -181,7 +182,7 @@ fn actions<'a>(
         replies: count(post.reply_count),
         reply: (!post.viewer.reply_disabled)
             .then(|| Message::Compose(compose::Msg::Reply(uri.clone()))),
-        reposts: count(post.repost_count + post.quote_count),
+        reposts: tally(post.repost_count + post.quote_count),
         reposted,
         repost_menu: Message::Popup(popups::Msg::ToggleMenu(uri.clone(), repost_menu)),
         repost_popup: open(repost_menu).then(|| {
@@ -208,6 +209,7 @@ fn actions<'a>(
                 items.push(ui::menu_item(
                     Icon::List,
                     match post.quote_count {
+                        _ if app.settings.hide_counts => "See quotes".to_string(),
                         1 => "See 1 quote".to_string(),
                         n => format!("See {} quotes", compact(n)),
                     },
@@ -219,7 +221,7 @@ fn actions<'a>(
             }
             ui::menu(items)
         }),
-        likes: count(post.like_count),
+        likes: tally(post.like_count),
         liked,
         like: Message::Action(actions::Msg::Like(uri.clone(), toggle(liked))),
         bookmarked,

@@ -30,6 +30,11 @@ impl App {
                     self.save_settings();
                     Task::none()
                 }
+                Event::HideCounts(on) => {
+                    self.settings.hide_counts = on;
+                    self.save_settings();
+                    Task::none()
+                }
                 Event::ReduceMotion(on) => {
                     self.settings.reduce_motion = on;
                     self.save_settings();
@@ -159,6 +164,7 @@ impl App {
             zoom: self.settings.zoom,
             zooms: &ZOOM_STEPS,
             sans_reading: self.settings.sans_reading,
+            hide_counts: self.settings.hide_counts,
             reduce_motion: self.settings.reduce_motion,
             alt_reminder: self.settings.alt_reminder,
             data_saver: self.settings.data_saver,

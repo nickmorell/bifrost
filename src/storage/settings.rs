@@ -53,6 +53,9 @@ pub struct Settings {
     /// Post text in a proportional font instead of the monospace one.
     #[serde(default)]
     pub sans_reading: bool,
+    /// Posts show no like or repost counts.
+    #[serde(default)]
+    pub hide_counts: bool,
     /// The suggestion to try columns on a wide window was dismissed or taken.
     #[serde(default)]
     pub deck_hint_seen: bool,
@@ -132,6 +135,7 @@ impl Default for Settings {
             translate_server: String::new(),
             appearance: Appearance::default(),
             sans_reading: false,
+            hide_counts: false,
             deck_hint_seen: false,
             alerts: crate::model::Alerts::default(),
             close_to_tray: true,

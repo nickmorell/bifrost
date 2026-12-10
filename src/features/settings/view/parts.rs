@@ -81,6 +81,12 @@ pub(super) fn appearance<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> E
             p.sans_reading,
             move |on| lift(Msg::SansReading(on)),
         ),
+        switch_row(
+            "Hide like and repost counts",
+            "Posts show the buttons without numbers, so you read a post for what it says.",
+            p.hide_counts,
+            move |on| lift(Msg::HideCounts(on)),
+        ),
     ]
     .spacing(gap::L)
     .into()

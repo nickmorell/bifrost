@@ -23,6 +23,7 @@ pub struct Prefs {
     /// The zoom steps to choose from, in order.
     pub zooms: &'static [f32],
     pub sans_reading: bool,
+    pub hide_counts: bool,
     pub reduce_motion: bool,
     pub alt_reminder: bool,
     pub data_saver: bool,

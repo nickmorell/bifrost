@@ -34,6 +34,7 @@ fn prefs() -> Prefs {
         zoom: 1.0,
         zooms: &[0.9, 1.0, 1.5],
         sans_reading: false,
+        hide_counts: false,
         reduce_motion: true,
         alt_reminder: true,
         data_saver: false,
@@ -136,6 +137,13 @@ fn picking_a_size_asks_for_that_zoom() {
 }
 
 #[test]
+fn hiding_counts_is_offered() {
+    let s = Screen::default();
+    let mut ui = simulator(&s);
+    assert!(ui.find("Hide like and repost counts").is_ok());
+}
+
+#[test]
 fn the_moderation_row_opens_moderation() {
     let mut s = Screen::default();
     assert!(matches!(press(&s, "Moderation")[..], [Msg::Moderation]));
@@ -150,6 +158,10 @@ fn preferences_are_handed_to_the_shell_to_save() {
     assert_eq!(
         s.update(Msg::SansReading(true)).events,
         [Event::SansReading(true)]
+    );
+    assert_eq!(
+        s.update(Msg::HideCounts(true)).events,
+        [Event::HideCounts(true)]
     );
     assert_eq!(
         s.update(Msg::ReduceMotion(false)).events,

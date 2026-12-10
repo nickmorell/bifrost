@@ -12,6 +12,7 @@ impl Screen {
             Msg::Zoom(z) => Update::event(Event::Zoom(z)),
             Msg::Appearance(i) => Update::event(Event::Appearance(i)),
             Msg::SansReading(on) => Update::event(Event::SansReading(on)),
+            Msg::HideCounts(on) => Update::event(Event::HideCounts(on)),
             Msg::ReduceMotion(on) => Update::event(Event::ReduceMotion(on)),
             Msg::Deck(on) => Update::event(Event::Deck(on)),
             Msg::PostLang(code) => Update::event(Event::PostLang(code)),

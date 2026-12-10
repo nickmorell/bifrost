@@ -11,6 +11,8 @@ pub enum Msg {
     Appearance(usize),
     /// "Proportional post text" was switched.
     SansReading(bool),
+    /// "Hide like and repost counts" was switched.
+    HideCounts(bool),
     /// "Reduce motion" was switched.
     ReduceMotion(bool),
     /// Columns on Home were switched.
@@ -56,6 +58,8 @@ pub enum Event {
     Appearance(usize),
     /// Save the proportional-post-text preference.
     SansReading(bool),
+    /// Save whether posts hide their like and repost counts.
+    HideCounts(bool),
     /// Save the reduce-motion preference.
     ReduceMotion(bool),
     /// Turn columns on Home on or off.
