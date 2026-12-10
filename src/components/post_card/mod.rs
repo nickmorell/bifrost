@@ -198,6 +198,8 @@ pub struct Header<'a> {
     pub automated: bool,
     /// Where the post sits in its author's own thread, shown as "1/5" after the time.
     pub thread_place: Option<(u32, u32)>,
+    /// When the post was edited, as an RFC 3339 time; `None` if it never was.
+    pub edited: Option<&'a str>,
     /// The width of the post.
     pub width: f32,
 }
@@ -228,6 +230,9 @@ pub fn header<'a, M: Clone + 'a>(h: Header<'a>, on_name: M) -> Element<'a, M> {
     if let Some((p, _)) = &place {
         room -= (p.chars().count() + 1) as f32 * char_width(size::SMALL) + 2.0 * gap::S;
     }
+    if h.edited.is_some() {
+        room -= icon_size::S + 8.0 * char_width(size::SMALL) + 3.0 * gap::S;
+    }
     let name_max = (room * 0.6 / char_width(name_size)) as usize;
     let name = shorten(h.name, name_max.max(8));
     room -= name.chars().count() as f32 * char_width(name_size);
@@ -250,10 +255,26 @@ pub fn header<'a, M: Clone + 'a>(h: Header<'a>, on_name: M) -> Element<'a, M> {
     if let Some((t, full)) = h.time {
         r = r.push(faint("·")).push(tip(faint(t), full));
     }
+    if let Some(at) = h.edited {
+        r = r.push(faint("·")).push(edited(at));
+    }
     if let Some((p, about)) = place {
         r = r.push(faint("·")).push(tip(faint(p), about));
     }
     r.wrap().into()
+}
+
+/// A pencil and "edited", with when as its tooltip.
+pub fn edited<'a, M: 'a>(at: &str) -> Element<'a, M> {
+    tip(
+        row![
+            icon(Icon::Pencil, icon_size::S, Tone::Muted),
+            faint("edited")
+        ]
+        .spacing(gap::XS)
+        .align_y(Alignment::Center),
+        format!("Edited {}", super::text::full_time(at)),
+    )
 }
 
 /// The advance of one character of the monospace font at `size`.
@@ -296,6 +317,7 @@ mod tests {
                     verified: Some(false),
                     automated: true,
                     thread_place: Some((2, 5)),
+                    edited: Some("2026-12-10T12:00:00Z"),
                     width: 680.0,
                 },
                 Msg::Profile,
@@ -317,6 +339,7 @@ mod tests {
         let mut ui = simulator(post(Some(Msg::Open)));
         assert!(ui.find("Pinned").is_ok() && ui.find("@ada.test").is_ok());
         assert!(ui.find("2/5").is_ok(), "the post's place in its thread");
+        assert!(ui.find("edited").is_ok());
         assert!(ui.click("Ada").is_ok());
         assert!(ui.click("5m").is_ok());
         assert_eq!(
@@ -348,6 +371,7 @@ mod tests {
                 verified: None,
                 automated: false,
                 thread_place: None,
+                edited: None,
                 width: 300.0,
             },
             (),

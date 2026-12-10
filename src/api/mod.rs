@@ -80,7 +80,7 @@ mod posting;
 mod privacy;
 mod profile_record;
 pub use post_lists::QuoteSort;
-pub use profile_record::{ImageChange, LinkEdit, LinksEdit, ProfileEdit};
+pub use profile_record::{GoLive, ImageChange, LinkEdit, LinksEdit, ProfileEdit};
 mod video;
 pub use posting::{DraftImage, PostDraft};
 pub use video::{

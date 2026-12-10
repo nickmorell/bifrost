@@ -15,6 +15,8 @@ pub struct AspectRatio {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ImageView {
+    /// A gallery's pictures call it `thumbnail`.
+    #[serde(alias = "thumbnail")]
     pub thumb: String,
     pub fullsize: String,
     #[serde(default)]
@@ -88,8 +90,16 @@ pub struct Rgb {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "$type")]
 pub enum Embed {
-    #[serde(rename = "app.bsky.embed.images#view")]
-    Images { images: Vec<ImageView> },
+    /// Up to four pictures, or a gallery of up to ten (Bluesky's newer way to send
+    /// more than one), which reads the same.
+    #[serde(
+        rename = "app.bsky.embed.images#view",
+        alias = "app.bsky.embed.gallery#view"
+    )]
+    Images {
+        #[serde(alias = "items")]
+        images: Vec<ImageView>,
+    },
     #[serde(rename = "app.bsky.embed.video#view", rename_all = "camelCase")]
     Video {
         playlist: String,
@@ -170,6 +180,8 @@ pub struct QuotedPost {
     pub labels: Vec<Label>,
     #[serde(default)]
     pub indexed_at: String,
+    /// When the quoted post was last edited; `None` if it never was.
+    pub edited_at: Option<String>,
     op_thread_post_index: Option<u32>,
     op_thread_post_count: Option<u32>,
 }
@@ -178,5 +190,30 @@ impl QuotedPost {
     /// Where the quoted post sits in its author's own thread: post 1 of 5 is `(1, 5)`.
     pub fn thread_place(&self) -> Option<(u32, u32)> {
         super::feed::thread_place(self.op_thread_post_index, self.op_thread_post_count)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_gallery_reads_as_pictures() {
+        let e: Embed = serde_json::from_value(serde_json::json!({
+            "$type": "app.bsky.embed.gallery#view",
+            "items": [{
+                "$type": "app.bsky.embed.gallery#viewImage",
+                "thumbnail": "https://cdn.test/t.jpg",
+                "fullsize": "https://cdn.test/f.jpg",
+                "alt": "a dog",
+                "aspectRatio": {"width": 4, "height": 3},
+            }],
+        }))
+        .unwrap();
+        let Embed::Images { images } = e else {
+            panic!("not read as pictures: {e:?}");
+        };
+        assert_eq!(images[0].thumb, "https://cdn.test/t.jpg");
+        assert_eq!(images[0].alt, "a dog");
     }
 }

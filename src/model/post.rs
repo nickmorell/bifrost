@@ -85,6 +85,8 @@ pub struct PostView {
     pub quote_count: u64,
     #[serde(default)]
     pub indexed_at: String,
+    /// When the post was last edited; `None` if it never was.
+    pub edited_at: Option<String>,
     #[serde(default)]
     pub labels: Vec<Label>,
     #[serde(default)]
@@ -148,6 +150,25 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(post.links(), ["https://a.test/1", "https://b.test/2"]);
+    }
+
+    #[test]
+    fn an_edit_time_is_read_when_there_is_one() {
+        let post = |extra: serde_json::Value| {
+            let mut v = json!({
+                "uri": "at://did:plc:a/app.bsky.feed.post/1",
+                "cid": "bafy",
+                "author": {"did": "did:plc:a", "handle": "a.test"},
+                "record": {"text": "x"},
+            });
+            if let (Some(v), Some(extra)) = (v.as_object_mut(), extra.as_object()) {
+                v.extend(extra.clone());
+            }
+            serde_json::from_value::<PostView>(v).unwrap()
+        };
+        let edited = post(json!({"editedAt": "2026-12-10T12:00:00Z"}));
+        assert_eq!(edited.edited_at.as_deref(), Some("2026-12-10T12:00:00Z"));
+        assert!(post(json!({})).edited_at.is_none());
     }
 
     #[test]

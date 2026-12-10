@@ -67,20 +67,23 @@ impl ActorStatus {
             return None;
         }
         let link = self.embed.as_ref()?.external.as_ref()?;
-        let host = url::Url::parse(&link.uri)
-            .ok()?
-            .host_str()?
-            .to_ascii_lowercase();
-        let service = LIVE_SERVICES.iter().find_map(|(domain, name)| {
-            let sub = host.strip_suffix(domain)?;
-            (sub.is_empty() || sub.ends_with('.')).then_some(*name)
-        })?;
+        let service = live_service(&link.uri)?;
         Some(LiveNow {
             url: &link.uri,
             title: &link.title,
             service,
         })
     }
+}
+
+/// The name of the service a live link is on, if Bluesky accepts live links from it.
+pub fn live_service(url: &str) -> Option<&'static str> {
+    let url = url::Url::parse(url).ok()?;
+    let host = url.host_str()?.to_ascii_lowercase();
+    LIVE_SERVICES.iter().find_map(|(domain, name)| {
+        let sub = host.strip_suffix(domain)?;
+        (sub.is_empty() || sub.ends_with('.')).then_some(*name)
+    })
 }
 
 /// A Streamplace stream: one `place.stream.livestream` record and who made it.

@@ -1,6 +1,6 @@
 //! The calls behind profiles.
 
-use crate::api::{ApiError, Client, ProfileEdit};
+use crate::api::{ApiError, Client, GoLive, ProfileEdit};
 use crate::model::{FeedGenerator, ListInfo, Profile};
 
 /// Someone's profile with the feeds and lists they made, and saving your own. Each
@@ -21,6 +21,8 @@ pub trait ProfileApi: Clone + Send + Sync + 'static {
     ) -> impl Future<Output = Result<Vec<ListInfo>, ApiError>> + Send;
     /// Saves your display name, bio, profile picture and banner.
     fn save_profile(&self, edit: ProfileEdit) -> impl Future<Output = Result<(), ApiError>> + Send;
+    /// Marks you as live, or with `None` ends it.
+    fn set_live(&self, live: Option<GoLive>) -> impl Future<Output = Result<(), ApiError>> + Send;
 }
 
 impl ProfileApi for Client {
@@ -42,5 +44,8 @@ impl ProfileApi for Client {
     }
     fn save_profile(&self, edit: ProfileEdit) -> impl Future<Output = Result<(), ApiError>> + Send {
         Client::save_profile(self, edit)
+    }
+    fn set_live(&self, live: Option<GoLive>) -> impl Future<Output = Result<(), ApiError>> + Send {
+        Client::set_live(self, live)
     }
 }

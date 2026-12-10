@@ -202,12 +202,12 @@ fn labels_only_go_with_media() {
 #[test]
 fn images_and_video_do_not_mix() {
     let mut c = Composer::default();
-    let five =
-        (0..5).map(|_| Ok(image())).chain([Err(
+    let twelve =
+        (0..12).map(|_| Ok(image())).chain([Err(
             crate::media::MediaError::Read("broken".into()).in_file("x.png")
         )]);
-    events(&mut c, Msg::ImagesPicked(five.collect()));
-    assert_eq!(c.images.len(), 4);
+    events(&mut c, Msg::ImagesPicked(twelve.collect()));
+    assert_eq!(c.images.len(), 10);
     assert_eq!(c.error.as_deref(), Some("x.png: broken"));
     events(&mut c, Msg::VideoPicked(Some(Ok(video()))));
     assert!(c.video.is_none(), "images are already attached");

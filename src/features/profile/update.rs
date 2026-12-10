@@ -2,6 +2,7 @@
 //! dialog.
 
 use super::edit::{self, Editor, Outcome};
+use super::live::{Form, LiveMsg};
 use super::message::{Ctx, Event, Msg};
 use super::state::Profiles;
 use super::tab::Tab;
@@ -117,8 +118,68 @@ impl Profiles {
                     }
                 }
             }
+            Msg::Live(msg) => self.live(msg, api),
         }
     }
+
+    /// "Go live" and "End live".
+    fn live(&mut self, msg: LiveMsg, api: &impl ProfileApi) -> Out {
+        match msg {
+            LiveMsg::Open => self.go_live = Some(Form::default()),
+            LiveMsg::Cancel => self.go_live = None,
+            LiveMsg::Url(url) => {
+                if let Some(f) = &mut self.go_live {
+                    f.url = url;
+                    f.error = None;
+                }
+            }
+            LiveMsg::Minutes(m) => {
+                if let Some(f) = &mut self.go_live {
+                    f.minutes = m;
+                }
+            }
+            LiveMsg::Start => {
+                let Some(f) = self.go_live.as_mut().filter(|f| !f.saving) else {
+                    return Update::none();
+                };
+                match f.go_live() {
+                    Err(why) => f.error = Some(why),
+                    Ok(live) => {
+                        f.saving = true;
+                        return Update::task(set_live(Some(live), api));
+                    }
+                }
+            }
+            LiveMsg::End => {
+                if !self.ending_live {
+                    self.ending_live = true;
+                    return Update::task(set_live(None, api));
+                }
+            }
+            LiveMsg::Done(Ok(live)) => {
+                self.go_live = None;
+                self.ending_live = false;
+                return Update::event(Event::LiveSet(live));
+            }
+            LiveMsg::Done(Err(e)) => {
+                self.ending_live = false;
+                if let Some(f) = &mut self.go_live {
+                    f.saving = false;
+                    f.error = Some(e.friendly());
+                }
+                return Update::event(Event::Failed(e));
+            }
+        }
+        Update::none()
+    }
+}
+
+fn set_live(live: Option<crate::api::GoLive>, api: &impl ProfileApi) -> Task<Msg> {
+    let api = api.clone();
+    let on = live.is_some();
+    Task::perform(async move { api.set_live(live).await }, move |r| {
+        Msg::Live(LiveMsg::Done(r.map(|()| on)))
+    })
 }
 
 fn load_profile(actor: String, api: &impl ProfileApi) -> Task<Msg> {

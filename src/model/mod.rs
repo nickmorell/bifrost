@@ -65,6 +65,7 @@ pub use list::{
 };
 pub use live::{
     ActorStatus, LiveChat, LiveEvent, LiveNow, LiveStream, PastStream, StatusEmbed, StatusLink,
+    live_service,
 };
 pub use notification::Notification;
 pub use post::{ByteSlice, Facet, FacetFeature, PostRecord, PostView, PostViewer};

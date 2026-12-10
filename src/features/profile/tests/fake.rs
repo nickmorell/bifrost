@@ -2,7 +2,7 @@
 //! and how many loads it starts, so the calls are never run and answer nothing.
 
 use crate::api::service::ProfileApi;
-use crate::api::{ApiError, ProfileEdit};
+use crate::api::{ApiError, GoLive, ProfileEdit};
 use crate::media::files::{Attachments, Images, Video};
 use crate::media::image::Prepared;
 use crate::model::{FeedGenerator, ListInfo, Profile};
@@ -30,6 +30,9 @@ impl ProfileApi for Fake {
         nothing()
     }
     fn save_profile(&self, _: ProfileEdit) -> impl Future<Output = Result<(), ApiError>> + Send {
+        nothing()
+    }
+    fn set_live(&self, _: Option<GoLive>) -> impl Future<Output = Result<(), ApiError>> + Send {
         nothing()
     }
 }

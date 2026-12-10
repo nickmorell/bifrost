@@ -59,6 +59,10 @@ impl App {
                     self.toast = Some("Profile saved.".into());
                     self.reload_me()
                 }
+                Event::LiveSet(live) => {
+                    self.toast = Some(if live { "You're live." } else { "Live ended." }.into());
+                    self.reload_me()
+                }
             });
         }
         Task::batch(tasks)

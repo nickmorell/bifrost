@@ -3,6 +3,7 @@
 //! through [`View::lift`].
 
 mod header;
+mod live;
 
 use super::message::Msg;
 use super::state::Profiles;

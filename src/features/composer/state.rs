@@ -9,8 +9,8 @@ use iced::widget::image;
 use iced::widget::text_editor::{Action, Content, Edit, Motion};
 use std::sync::Arc;
 
-/// Bluesky's limit on images per post in the lexicon BiFrost builds against.
-pub(super) const MAX_IMAGES: usize = 4;
+/// Bluesky's limit on pictures per post: up to four go as images, five to ten as a gallery.
+pub(super) const MAX_IMAGES: usize = 10;
 
 /// An image attached to the post, with its preview and alt text.
 #[derive(Debug, Clone)]

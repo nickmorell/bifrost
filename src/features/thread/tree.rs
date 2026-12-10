@@ -1,6 +1,7 @@
 //! Walking a thread: a post, the posts above it and the replies below.
 
 use crate::model::{PostView, ThreadNode, ThreadPost};
+use std::collections::HashMap;
 
 /// Applies `f` to the post, the posts above it and every reply.
 pub(super) fn walk_mut(node: &mut ThreadNode, f: &mut dyn FnMut(&mut PostView)) {
@@ -137,4 +138,60 @@ pub(super) fn sort_replies(replies: &mut [ThreadNode], op: &str, me: &str) {
             sort_replies(&mut t.replies, op, me);
         }
     }
+}
+
+/// Each post's place in its author's own thread, as Bluesky numbers it ("2/5"): the
+/// unbroken run of posts by the first post's author, each answering the one before,
+/// from the first post down. Empty when the run is one post, or when part of it may
+/// not have loaded, since the numbers would be wrong.
+pub(super) fn op_places(focus: &ThreadPost) -> HashMap<&str, (u32, u32)> {
+    let mut run: Vec<&PostView> = Vec::new();
+    let above = ancestors(focus);
+    // Oldest first; every post above must be there, back to the first post.
+    for node in above.iter().rev() {
+        let ThreadNode::Post(t) = node else {
+            return HashMap::new();
+        };
+        run.push(&t.post);
+    }
+    run.push(&focus.post);
+    let Some(first) = run.first().copied() else {
+        return HashMap::new();
+    };
+    if first.record.reply.is_some() {
+        // The first post loaded still answers another: the top didn't load.
+        return HashMap::new();
+    }
+    let op = &first.author.did;
+    let unbroken = run.iter().take_while(|p| p.author.did == *op).count();
+    run.truncate(unbroken);
+    // Down from the post the thread is about, when the run reaches it.
+    if unbroken == above.len() + 1 {
+        let mut cur = focus;
+        loop {
+            let next = cur.replies.iter().find_map(|r| match r {
+                ThreadNode::Post(t) if t.post.author.did == *op => Some(t),
+                _ => None,
+            });
+            match next {
+                Some(t) => {
+                    run.push(&t.post);
+                    cur = t;
+                }
+                None if cur.replies.is_empty() && cur.post.reply_count > 0 => {
+                    // Its replies are past what loaded.
+                    return HashMap::new();
+                }
+                None => break,
+            }
+        }
+    }
+    let n = u32::try_from(run.len()).unwrap_or(u32::MAX);
+    if n < 2 {
+        return HashMap::new();
+    }
+    run.into_iter()
+        .zip(1..)
+        .map(|(p, i)| (p.uri.as_str(), (i, n)))
+        .collect()
 }

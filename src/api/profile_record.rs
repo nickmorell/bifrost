@@ -1,12 +1,26 @@
 //! Your profile record: name, bio, pictures, links, the pinned post and self-labels,
-//! each changed without losing the fields BiFrost does not edit.
+//! each changed without losing the fields BiFrost does not edit. Also your status,
+//! the record that marks you as live.
 
-use super::{AnyAgent, ApiError, Client, PROFILE, conv, now_iso, strong_ref, xrpc_err};
+use super::{
+    AnyAgent, ApiError, Client, LinkCard, PROFILE, conv, fetch_bytes, link_card, now_iso,
+    strong_ref, xrpc_err,
+};
 use crate::model::{AtUri, StrongRef, tid};
 use serde_json::{Map, Value, json};
 
 /// Each profile link is a record of its own; the profile lists them in order.
 const LINK: &str = "app.bsky.actor.link";
+
+/// Your status: one record, which says you are live and where.
+const STATUS: (&str, &str) = ("app.bsky.actor.status", "self");
+
+/// Going live: the link to your stream, and how long to show you as live.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GoLive {
+    pub url: String,
+    pub minutes: u32,
+}
 
 /// What to do with a profile picture or banner when a profile is saved.
 #[derive(Debug, Clone)]
@@ -178,6 +192,55 @@ impl Client {
         })
         .await
     }
+
+    /// Marks you as live at `live`'s link for its minutes, with the link's card, or
+    /// with `None` ends it early.
+    pub async fn set_live(&self, live: Option<GoLive>) -> Result<(), ApiError> {
+        let (collection, rkey) = STATUS;
+        let Some(live) = live else {
+            let repo = self.my_did().await?;
+            let input = json!({"repo": repo, "collection": collection, "rkey": rkey});
+            xrpc!(self, |a| a
+                .api
+                .com
+                .atproto
+                .repo
+                .delete_record(conv(input.clone())?));
+            return Ok(());
+        };
+        // A link without a card or picture still marks you as live.
+        let card = link_card(&live.url).await.ok();
+        let thumb = match card.as_ref().and_then(|c| c.image_url.as_deref()) {
+            Some(img) => match fetch_bytes(img).await {
+                Ok(bytes) => self.upload(bytes).await.ok(),
+                Err(_) => None,
+            },
+            None => None,
+        };
+        let record = status_record(&live, card.as_ref(), thumb, &now_iso());
+        self.put_record(collection, rkey, record, None).await?;
+        Ok(())
+    }
+}
+
+/// The status record for going live: the link as an external embed, its length and
+/// when it starts.
+fn status_record(live: &GoLive, card: Option<&LinkCard>, thumb: Option<Value>, now: &str) -> Value {
+    let mut external = json!({
+        "uri": live.url,
+        "title": card.map_or("", |c| c.title.as_str()),
+        "description": card.map_or("", |c| c.description.as_str()),
+    });
+    if let Some(blob) = thumb {
+        external["thumb"] = blob;
+    }
+    json!({
+        "$type": STATUS.0,
+        "status": "app.bsky.actor.status#live",
+        "embed": {"$type": "app.bsky.embed.external", "external": external},
+        "durationMinutes": live.minutes.max(1),
+        "createdAt": now,
+    })
 }
 
 /// A link record with `link`'s address and title. A record that already existed keeps
@@ -201,6 +264,29 @@ fn link_record(mut record: Map<String, Value>, link: &LinkEdit) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn going_live_writes_the_link_its_length_and_card() {
+        let live = GoLive {
+            url: "https://twitch.tv/someone".into(),
+            minutes: 120,
+        };
+        let card = LinkCard {
+            url: live.url.clone(),
+            title: "Painting".into(),
+            description: "Live now".into(),
+            image_url: None,
+        };
+        let r = status_record(&live, Some(&card), None, "2026-12-10T12:00:00Z");
+        assert_eq!(r["status"], "app.bsky.actor.status#live");
+        assert_eq!(r["durationMinutes"], 120);
+        assert_eq!(r["embed"]["$type"], "app.bsky.embed.external");
+        assert_eq!(r["embed"]["external"]["uri"], "https://twitch.tv/someone");
+        assert_eq!(r["embed"]["external"]["title"], "Painting");
+        let bare = status_record(&live, None, None, "2026-12-10T12:00:00Z");
+        assert_eq!(bare["embed"]["external"]["title"], "");
+        assert!(bare["embed"]["external"].get("thumb").is_none());
+    }
 
     fn link(url: &str, title: &str) -> LinkEdit {
         LinkEdit {
