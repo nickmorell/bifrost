@@ -85,7 +85,7 @@ impl Client {
                     "aspectRatio": {"width": img.width.max(1), "height": img.height.max(1)}
                 }));
             }
-            Some(json!({"$type": "app.bsky.embed.images", "images": images}))
+            Some(pictures_embed(images))
         } else if let Some(video) = &draft.video {
             let blob = self.upload_video(video).await?;
             let mut embed = json!({"$type": "app.bsky.embed.video", "video": blob});
@@ -228,5 +228,38 @@ impl Client {
             chain = Some((root.unwrap_or_else(|| sent.clone()), sent));
         }
         first.ok_or_else(|| ApiError::Other("nothing to post".into()))
+    }
+}
+
+/// The embed for a post's pictures: the images embed every client reads for up to
+/// four, and Bluesky's gallery for five to ten.
+fn pictures_embed(images: Vec<Value>) -> Value {
+    if images.len() <= 4 {
+        return json!({"$type": "app.bsky.embed.images", "images": images});
+    }
+    let items: Vec<Value> = images
+        .into_iter()
+        .map(|mut i| {
+            i["$type"] = json!("app.bsky.embed.gallery#image");
+            i
+        })
+        .collect();
+    json!({"$type": "app.bsky.embed.gallery", "items": items})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn more_than_four_pictures_go_as_a_gallery() {
+        let pics = |n: usize| (0..n).map(|i| json!({"alt": i.to_string()})).collect();
+        let four = pictures_embed(pics(4));
+        assert_eq!(four["$type"], "app.bsky.embed.images");
+        assert_eq!(four["images"].as_array().map(Vec::len), Some(4));
+        let ten = pictures_embed(pics(10));
+        assert_eq!(ten["$type"], "app.bsky.embed.gallery");
+        assert_eq!(ten["items"][9]["$type"], "app.bsky.embed.gallery#image");
+        assert_eq!(ten["items"][9]["alt"], "9");
     }
 }

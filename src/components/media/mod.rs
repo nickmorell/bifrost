@@ -26,7 +26,7 @@ pub struct Tile<'a> {
 }
 
 /// A post's images: one large, two side by side, three as one tall plus two stacked,
-/// four as a 2×2 grid. `ratio` is the first image's width over height, if known.
+/// four or more as a 2×2 grid, the last square showing how many more there are. `ratio` is the first image's width over height, if known.
 /// Pressing an image sends `open` with its index.
 pub fn images<'a, M: Clone + 'a>(
     tiles: Vec<Tile<'a>>,
@@ -47,10 +47,29 @@ pub fn images<'a, M: Clone + 'a>(
         3 => (half, (half * 1.2 - GAP) / 2.0),
         _ => (half, half * 0.66),
     };
+    let more = n.saturating_sub(4);
     let mut cells = tiles.into_iter().take(4).enumerate().map(|(i, t)| {
         let (w, h) = size_of(i);
-        let pic = hand(picture(t.picture, w, h, radius::M)).on_press(open(i));
-        with_badges(pic.into(), None, t.alt)
+        let pic = picture(t.picture, w, h, radius::M);
+        let pic: Element<'a, M> = if i == 3 && more > 0 {
+            stack![
+                pic,
+                container(
+                    container(
+                        text(format!("+{more}"))
+                            .size(size::LARGE)
+                            .font(theme::SEMIBOLD)
+                    )
+                    .padding([gap::XS, gap::M])
+                    .style(theme::media_badge)
+                )
+                .center(Length::Fill)
+            ]
+            .into()
+        } else {
+            pic
+        };
+        with_badges(hand(pic).on_press(open(i)).into(), None, t.alt)
     });
     let mut next = || cells.next().unwrap_or_else(|| Space::new().into());
     match n {
@@ -167,6 +186,11 @@ mod tests {
         // Three: one tall on the left, two stacked on the right.
         assert_eq!(open_at(3, Point::new(400.0, 300.0)), [2]);
         assert_eq!(open_at(4, Point::new(10.0, 300.0)), [2]);
+        // Ten: the first four, and the fourth says how many more there are.
+        assert_eq!(open_at(10, Point::new(400.0, 300.0)), [3]);
+        let tiles = (0..10).map(|_| waiting("")).collect();
+        let mut ui = simulator(images(tiles, None, |i| i));
+        assert!(ui.find("+6").is_ok());
     }
 
     #[test]
