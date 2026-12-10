@@ -95,6 +95,7 @@ talks to once you do.
 | Spotify | Music cards with Spotify's own name and cover art | Spotify (`open.spotify.com/oembed`) |
 | Apple Music, SoundCloud, Bandcamp | Music cards; Bandcamp tracks play inside BiFrost | The service |
 | GitHub | Repository, issue and pull request cards with stars, language and state | GitHub (`api.github.com`), without signing in |
+| Tangled | Repository, issue and pull request cards with stars, language and state | Tangled (`tangled.org`), the linked page itself |
 | GIPHY, Tenor, KLIPY | GIFs play in place | The GIF service |
 | Flickr, FreeMix | Photo and mix cards | The service |
 | Streamplace | A Live screen, streamer pages, live chat and LIVE rings on avatars | Streamplace |

@@ -17,6 +17,7 @@ mod github;
 mod soundcloud;
 mod spotify;
 pub mod streamplace;
+mod tangled;
 mod tenor;
 mod twitch;
 mod vimeo;
@@ -139,6 +140,7 @@ pub fn all() -> Vec<Box<dyn Integration>> {
         Box::new(bandcamp::Bandcamp),
         Box::new(freemix::FreeMix),
         Box::new(github::GitHub),
+        Box::new(tangled::Tangled),
         Box::new(streamplace::Streamplace),
         Box::new(atstore::Atstore),
     ]
@@ -280,10 +282,10 @@ mod tests {
     fn ids_are_unique_and_the_services_are_streamplace_and_atstore() {
         let registry = all();
         let mut ids: Vec<_> = registry.iter().map(|i| i.id()).collect();
-        assert_eq!(ids.len(), 16);
+        assert_eq!(ids.len(), 17);
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(ids.len(), 16);
+        assert_eq!(ids.len(), 17);
         let services: Vec<_> = registry
             .iter()
             .filter(|i| i.group() == Group::Service)
