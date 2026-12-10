@@ -44,22 +44,25 @@ every connection to an outside service is off until you turn it on.
 - Keeps your place in every feed, and per-feed filters: hide reposts, replies or quotes, media only, a minimum
   number of likes
 - Grouped notifications, with optional desktop notifications and a tray icon
-- Profiles with their links, pronouns and Bluesky's verification checks, custom feeds, lists and starter
-  packs
+- Profiles with their links, pronouns, support buttons and Bluesky's verification checks, custom feeds, lists
+  and starter packs
+- Thread posts numbered "2/5", an "edited" mark on edited posts, a robot beside automated accounts, and an
+  option to hide like and repost counts
 - A quotes list for every post, Top or Latest
 - A long-form article reader, top links shared by people you follow today, and offline reading of posts you
   have already seen
 
 **Writing**
 
-- Composer with mentions, hashtags, link cards, up to four images with alt text (and a reminder when it is
+- Composer with mentions, hashtags, link cards, up to ten images with alt text (and a reminder when it is
   missing), videos up to 10 minutes, post language and content warnings
 - Threads: write a long post and split it into numbered posts, or mark the breaks yourself with `---`
 - Drafts, scheduled posts, and controls for who can reply to and quote your posts
+- Go live: show a LIVE ring on your profile while you stream
 
 **Everything else**
 
-- Direct messages: one-to-one and group chats, message requests, reactions and shared posts
+- Direct messages: one-to-one and group chats, message requests, replies, reactions and shared posts
 - Search on Bluesky, plus **local full-text search** of everything you have seen, with `from:`, `since:`,
   `until:`, `domain:` and `is:` filters
 - Bookmarks and private collections kept on your computer
@@ -194,7 +197,7 @@ The build stops if the tag and the version in `Cargo.toml` differ.
 
 1. **An Integrations page** that shows every switch and exactly what each one sends where.
 2. **More of the AT Protocol network:** show which AT Protocol apps a person uses on their profile, then cards
-   for events with RSVP (Smoke Signal), code (Tangled), reviews (Popfeed, BookHive), photos (Flashes, Grain)
+   for reviews (Popfeed, BookHive), photos (Flashes, Grain)
    and what people are listening to (teal.fm).
 3. **Own your data:** a full backup of your account and images to your computer.
 
