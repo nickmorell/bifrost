@@ -2,6 +2,7 @@
 
 use super::{Host, View};
 use crate::components::{self as ui, Icon, compact, ghost, icon_button};
+use crate::features::profile::live::LiveMsg;
 use crate::features::profile::message::Msg;
 use crate::model::{PeopleKind, Profile, ProfileLink};
 use crate::theme::{self, gap, size};
@@ -105,7 +106,11 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         if !links.is_empty() {
             col = col.push(self.links(links).wrap());
         }
-        col.push(self.actions(p).wrap()).into()
+        col = col.push(self.actions(p, live.is_some()).wrap());
+        if let Some(form) = self.profiles.go_live.as_ref().filter(|_| mine) {
+            col = col.push(self.live_form(form));
+        }
+        col.into()
     }
 
     /// Their name, with its verification check and the robot of an automated account.
@@ -160,15 +165,27 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         out
     }
 
-    /// Edit for your own profile; follow, message, mute, block and the rest for
-    /// anyone else's.
-    fn actions(&self, p: &'a Profile) -> Row<'a, M> {
+    /// Edit and go live for your own profile; follow, message, mute, block and the
+    /// rest for anyone else's.
+    fn actions(&self, p: &'a Profile, live: bool) -> Row<'a, M> {
         let mut actions = Row::new().spacing(gap::S).align_y(Alignment::Center);
         if p.did == self.me {
             actions = actions.push(
                 ui::secondary("Edit profile")
                     .on_press_maybe(self.can_edit.then(|| self.msg(Msg::Edit))),
             );
+            actions = actions.push(if live {
+                let ending = self.profiles.ending_live;
+                ui::secondary(if ending { "Ending…" } else { "End live" })
+                    .on_press_maybe((!ending).then(|| self.msg(Msg::Live(LiveMsg::End))))
+            } else {
+                ui::secondary("Go live").on_press_maybe(
+                    self.profiles
+                        .go_live
+                        .is_none()
+                        .then(|| self.msg(Msg::Live(LiveMsg::Open))),
+                )
+            });
         } else {
             let did = &p.did;
             let following = p.viewer.following.is_some();

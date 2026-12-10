@@ -2,6 +2,7 @@
 //! and the profile screen.
 
 mod fake;
+mod live;
 
 use super::*;
 use crate::api::ApiError;

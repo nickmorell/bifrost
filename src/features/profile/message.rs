@@ -1,6 +1,7 @@
 //! What the profile screen and the "Edit profile" dialog send and ask for.
 
 use super::edit;
+use super::live::LiveMsg;
 use super::tab::Tab;
 use crate::api::ApiError;
 use crate::model::{Did, FeedGenerator, FeedSource, ListInfo, PeopleKind, Profile};
@@ -40,6 +41,8 @@ pub enum Msg {
     Edit,
     /// A message for the "Edit profile" dialog.
     Editor(edit::Msg),
+    /// A message for "Go live".
+    Live(LiveMsg),
 }
 
 /// What profiles need from the app around them.
@@ -68,4 +71,6 @@ pub enum Event {
     OpenUrl(String),
     /// Your profile was saved: say so and load it again.
     Saved,
+    /// You went live (`true`) or ended it: say so and load your profile again.
+    LiveSet(bool),
 }

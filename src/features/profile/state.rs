@@ -1,6 +1,7 @@
 //! The profiles, feeds and lists loaded so far, and the "Edit profile" dialog.
 
 use super::edit::Editor;
+use super::live::Form;
 use super::tab::Tab;
 use crate::model::{ActorViewer, FeedGenerator, ListInfo, Profile, StrongRef};
 use std::collections::HashMap;
@@ -17,6 +18,10 @@ pub struct Profiles {
     pub(super) lists: Loaded<Vec<ListInfo>>,
     /// The "Edit profile" dialog, while it is open.
     pub(super) editor: Option<Editor>,
+    /// The "Go live" form, while it is open.
+    pub(super) go_live: Option<Form>,
+    /// Ending your live status, waiting for Bluesky.
+    pub(super) ending_live: bool,
 }
 
 impl Profiles {

@@ -6,6 +6,7 @@
 //! lists people made, which other screens read too.
 
 mod edit;
+mod live;
 mod message;
 mod state;
 mod tab;
@@ -16,6 +17,7 @@ mod view;
 mod tests;
 
 pub use edit::{Editor, Msg as EditMsg};
+pub use live::LiveMsg;
 pub use message::{Ctx, Event, Msg};
 pub use state::Profiles;
 pub use tab::Tab;
