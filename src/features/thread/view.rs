@@ -28,6 +28,8 @@ pub struct Shape {
     pub line_above: bool,
     /// Draw a thread line from this post's avatar down to the next post.
     pub line_below: bool,
+    /// Where it sits in its author's own thread: post 1 of 5 is `(1, 5)`.
+    pub thread_place: Option<(u32, u32)>,
 }
 
 /// What the thread screen needs from the app around it.
@@ -86,6 +88,8 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         for (i, r) in focus.replies.iter().enumerate() {
             replies(&mut lines, r, 0, i > 0);
         }
+        let places = tree::op_places(focus);
+        let place = |p: &PostView| places.get(p.uri.as_str()).copied();
         let rows = lines.into_iter().map(|l| (l.key(), l));
         let to_app = self.lift;
         let list = lazy_list(
@@ -93,19 +97,24 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
             &self.threads.heights,
             ESTIMATED_LINE,
             self.window,
-            |_, line| self.line(line),
+            |_, line| self.line(line, &place),
             move |row, height| to_app(Msg::Measured(row, height)),
         );
         self.host.scroll(list)
     }
 
-    fn line(&self, line: Line<'a>) -> Element<'a, M> {
+    fn line(
+        &self,
+        line: Line<'a>,
+        place: &dyn Fn(&PostView) -> Option<(u32, u32)>,
+    ) -> Element<'a, M> {
         match line {
             Line::Above(i, ThreadNode::Post(t)) => self.host.post(
                 &t.post,
                 Shape {
                     line_above: i > 0,
                     line_below: true,
+                    thread_place: place(&t.post),
                     ..Shape::default()
                 },
             ),
@@ -116,6 +125,7 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
                 Shape {
                     focused: true,
                     line_above: above,
+                    thread_place: place(&focus.post),
                     ..Shape::default()
                 },
             ),
@@ -137,6 +147,7 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
                         &t.post,
                         Shape {
                             line_below: depth < MAX_DEPTH && !t.replies.is_empty(),
+                            thread_place: place(&t.post),
                             ..Shape::default()
                         },
                     ),

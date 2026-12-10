@@ -67,6 +67,7 @@ impl Host<Message> for App {
                 },
                 line_above: shape.line_above,
                 line_below: shape.line_below,
+                thread_place: shape.thread_place,
                 ..Opts::default()
             },
         )

@@ -301,3 +301,57 @@ fn the_screen_says_when_a_thread_is_loading_failed_or_gone() {
     loaded(&mut threads, FOCUS, first);
     assert!(shows(&threads, "rules of post first"));
 }
+
+/// The author's thread root → two (opened) → three → four, with someone else's reply
+/// beside three; `four_replies` says how many replies four has that didn't load.
+fn op_thread(four_replies: u64) -> ThreadNode {
+    let root = node(post(OP, "one", 0, false), None, vec![]);
+    let mut four = post(OP, "four", 0, false);
+    four["replyCount"] = json!(four_replies);
+    let three = node(
+        post(OP, "three", 0, false),
+        None,
+        vec![node(four, None, vec![])],
+    );
+    let bob = node(post("did:plc:bob", "bob", 0, false), None, vec![]);
+    serde_json::from_value(node(
+        post(OP, "two", 0, false),
+        Some(root),
+        vec![three, bob],
+    ))
+    .unwrap()
+}
+
+#[test]
+fn the_authors_own_thread_is_numbered_from_its_first_post() {
+    let ThreadNode::Post(focus) = op_thread(0) else {
+        panic!("not a post");
+    };
+    let places = tree::op_places(&focus);
+    let at = |rkey: &str| {
+        places
+            .get(format!("at://{OP}/app.bsky.feed.post/{rkey}").as_str())
+            .copied()
+    };
+    assert_eq!(
+        [at("one"), at("two"), at("three"), at("four")],
+        [Some((1, 4)), Some((2, 4)), Some((3, 4)), Some((4, 4))]
+    );
+    assert_eq!(places.len(), 4, "someone else's reply has no number");
+
+    let ThreadNode::Post(cut) = op_thread(2) else {
+        panic!("not a post");
+    };
+    assert!(
+        tree::op_places(&cut).is_empty(),
+        "the end didn't load, so the count isn't known"
+    );
+
+    let ThreadNode::Post(bobs) = thread(vec![]) else {
+        panic!("not a post");
+    };
+    assert!(
+        tree::op_places(&bobs).is_empty(),
+        "a post above is blocked, so the count isn't known"
+    );
+}
