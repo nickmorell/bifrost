@@ -170,4 +170,13 @@ pub struct QuotedPost {
     pub labels: Vec<Label>,
     #[serde(default)]
     pub indexed_at: String,
+    op_thread_post_index: Option<u32>,
+    op_thread_post_count: Option<u32>,
+}
+
+impl QuotedPost {
+    /// Where the quoted post sits in its author's own thread: post 1 of 5 is `(1, 5)`.
+    pub fn thread_place(&self) -> Option<(u32, u32)> {
+        super::feed::thread_place(self.op_thread_post_index, self.op_thread_post_count)
+    }
 }

@@ -206,22 +206,25 @@ pub(in crate::app) fn quoted_post<'a>(
         return pc::hidden_quote(reason, Message::Popup(popups::Msg::Reveal(q.uri.clone())));
     }
 
-    let mut col = column![
-        row![
-            avatar(app, q.author.avatar.as_deref(), 18.0),
-            text(q.author.name()).font(theme::MEDIUM).size(size::SMALL),
-            ui::faint(format!("@{}", q.author.handle)),
-            ui::faint("·"),
-            ui::tip(
-                ui::faint(relative_time(&q.indexed_at)),
-                full_time(&q.indexed_at)
-            ),
-        ]
-        .spacing(gap::S)
-        .align_y(Alignment::Center)
-        .wrap()
+    let mut top = row![
+        avatar(app, q.author.avatar.as_deref(), 18.0),
+        text(q.author.name()).font(theme::MEDIUM).size(size::SMALL),
+        ui::faint(format!("@{}", q.author.handle)),
+        ui::faint("·"),
+        ui::tip(
+            ui::faint(relative_time(&q.indexed_at)),
+            full_time(&q.indexed_at)
+        ),
     ]
-    .spacing(gap::S);
+    .spacing(gap::S)
+    .align_y(Alignment::Center);
+    if let Some((i, n)) = q.thread_place() {
+        top = top.push(ui::faint("·")).push(ui::tip(
+            ui::faint(format!("{i}/{n}")),
+            format!("Post {i} of {n} in the author's thread"),
+        ));
+    }
+    let mut col = column![top.wrap()].spacing(gap::S);
     if !q.value.text.is_empty() {
         col = col.push(if depth == 0 {
             post_text(app.look(), &q.value, size::BODY - 0.5)

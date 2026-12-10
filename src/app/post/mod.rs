@@ -46,6 +46,8 @@ pub struct Opts<'a> {
     pub line_above: bool,
     /// Shown only as the post a reply below it answers.
     pub above_reply: bool,
+    /// Where it sits in its author's own thread: post 1 of 5 is `(1, 5)`.
+    pub thread_place: Option<(u32, u32)>,
 }
 
 impl Default for Opts<'_> {
@@ -58,6 +60,7 @@ impl Default for Opts<'_> {
             line_below: false,
             line_above: false,
             above_reply: false,
+            thread_place: None,
         }
     }
 }
@@ -88,6 +91,7 @@ pub fn view<'a>(app: &'a App, post: &'a PostView, opts: Opts<'a>) -> Element<'a,
             large: focused,
             verified: app.badge(a.verified()),
             automated: a.automated(),
+            thread_place: opts.thread_place,
             width: app.post_width(),
         },
         Message::Nav(nav::Msg::OpenProfile(a.did.to_string())),
