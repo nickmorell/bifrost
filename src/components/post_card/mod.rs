@@ -196,6 +196,8 @@ pub struct Header<'a> {
     pub verified: Option<bool>,
     /// A robot after the name, for an account its owner marked as automated.
     pub automated: bool,
+    /// Where the post sits in its author's own thread, shown as "1/5" after the time.
+    pub thread_place: Option<(u32, u32)>,
     /// The width of the post.
     pub width: f32,
 }
@@ -216,6 +218,15 @@ pub fn header<'a, M: Clone + 'a>(h: Header<'a>, on_name: M) -> Element<'a, M> {
     }
     if h.automated {
         room -= icon_size::S + gap::S;
+    }
+    let place = h.thread_place.map(|(i, n)| {
+        (
+            format!("{i}/{n}"),
+            format!("Post {i} of {n} in the author's thread"),
+        )
+    });
+    if let Some((p, _)) = &place {
+        room -= (p.chars().count() + 1) as f32 * char_width(size::SMALL) + 2.0 * gap::S;
     }
     let name_max = (room * 0.6 / char_width(name_size)) as usize;
     let name = shorten(h.name, name_max.max(8));
@@ -238,6 +249,9 @@ pub fn header<'a, M: Clone + 'a>(h: Header<'a>, on_name: M) -> Element<'a, M> {
     }
     if let Some((t, full)) = h.time {
         r = r.push(faint("·")).push(tip(faint(t), full));
+    }
+    if let Some((p, about)) = place {
+        r = r.push(faint("·")).push(tip(faint(p), about));
     }
     r.wrap().into()
 }
@@ -281,6 +295,7 @@ mod tests {
                     large: false,
                     verified: Some(false),
                     automated: true,
+                    thread_place: Some((2, 5)),
                     width: 680.0,
                 },
                 Msg::Profile,
@@ -301,6 +316,7 @@ mod tests {
     fn clicks_open_the_post_or_the_author() {
         let mut ui = simulator(post(Some(Msg::Open)));
         assert!(ui.find("Pinned").is_ok() && ui.find("@ada.test").is_ok());
+        assert!(ui.find("2/5").is_ok(), "the post's place in its thread");
         assert!(ui.click("Ada").is_ok());
         assert!(ui.click("5m").is_ok());
         assert_eq!(
@@ -331,6 +347,7 @@ mod tests {
                 large: true,
                 verified: None,
                 automated: false,
+                thread_place: None,
                 width: 300.0,
             },
             (),

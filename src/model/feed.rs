@@ -33,6 +33,24 @@ pub struct FeedItem {
     pub post: PostView,
     pub reason: Option<FeedReason>,
     pub reply: Option<FeedReplyContext>,
+    #[serde(rename = "opThreadPostIndex")]
+    op_thread_index: Option<u32>,
+    #[serde(rename = "opThreadPostCount")]
+    op_thread_count: Option<u32>,
+}
+
+impl FeedItem {
+    /// Where the post sits in its author's own thread: post 1 of 5 is `(1, 5)`.
+    pub fn thread_place(&self) -> Option<(u32, u32)> {
+        thread_place(self.op_thread_index, self.op_thread_count)
+    }
+}
+
+/// A post's place in its author's own thread, from Bluesky's 1-based index and the
+/// thread's length. A thread of one post, or numbers that don't fit, have none.
+pub(super) fn thread_place(index: Option<u32>, count: Option<u32>) -> Option<(u32, u32)> {
+    let (i, n) = (index?, count?);
+    (n > 1 && (1..=n).contains(&i)).then_some((i, n))
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -114,6 +132,28 @@ impl Trend {
 #[cfg(test)]
 mod tests {
     use crate::model::*;
+
+    #[test]
+    fn feed_items_know_their_place_in_the_authors_thread() {
+        let item = |extra: serde_json::Value| {
+            let mut v = serde_json::json!({"post": {
+                "uri": "at://did:plc:a/app.bsky.feed.post/1",
+                "cid": "c",
+                "author": {"did": "did:plc:a", "handle": "a.test"},
+                "record": {"text": "hi", "createdAt": "2026-01-01T00:00:00Z"},
+            }});
+            if let (Some(v), Some(extra)) = (v.as_object_mut(), extra.as_object()) {
+                v.extend(extra.clone());
+            }
+            serde_json::from_value::<FeedItem>(v).unwrap()
+        };
+        let numbered = serde_json::json!({"opThreadPostIndex": 2, "opThreadPostCount": 5});
+        assert_eq!(item(numbered).thread_place(), Some((2, 5)));
+        assert_eq!(item(serde_json::json!({})).thread_place(), None);
+        assert_eq!(super::thread_place(Some(1), Some(1)), None);
+        assert_eq!(super::thread_place(Some(6), Some(5)), None);
+        assert_eq!(super::thread_place(Some(0), Some(5)), None);
+    }
 
     #[test]
     fn trend_targets() {

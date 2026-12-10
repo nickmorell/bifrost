@@ -139,6 +139,7 @@ impl<'a> Host<'a, Message> for Posts<'a> {
                 line_above: shape.line_above,
                 line_below: shape.line_below,
                 above_reply: shape.above_reply,
+                thread_place: shape.thread_place,
             },
         )
     }

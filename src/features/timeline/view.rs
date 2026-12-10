@@ -37,6 +37,8 @@ pub struct Shape<'a> {
     pub line_below: bool,
     /// It is only here as the post a reply below it answers.
     pub above_reply: bool,
+    /// Where it sits in its author's own thread: post 1 of 5 is `(1, 5)`.
+    pub thread_place: Option<(u32, u32)>,
 }
 
 /// A timeline.
@@ -117,6 +119,7 @@ impl<'a, H: Host<'a, M>, M: 'a> View<'a, H, M> {
                         line_above: shown_parent.is_some() || just_above,
                         line_below: answered_below,
                         above_reply: false,
+                        thread_place: item.thread_place(),
                     },
                 ),
             );
