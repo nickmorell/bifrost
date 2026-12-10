@@ -27,6 +27,7 @@ pub trait ChatApi: Clone + Send + Sync + 'static {
         convo: &str,
         text: &str,
         post: Option<StrongRef>,
+        reply_to: Option<String>,
     ) -> impl Future<Output = Result<ChatMessage, ApiError>> + Send;
     fn accept_convo(&self, id: &str) -> impl Future<Output = Result<(), ApiError>> + Send;
     fn leave_convo(&self, id: &str) -> impl Future<Output = Result<(), ApiError>> + Send;
@@ -83,8 +84,9 @@ impl ChatApi for Client {
         convo: &str,
         text: &str,
         post: Option<StrongRef>,
+        reply_to: Option<String>,
     ) -> impl Future<Output = Result<ChatMessage, ApiError>> + Send {
-        Client::send_message(self, convo, text, post)
+        Client::send_message(self, convo, text, post, reply_to)
     }
     fn accept_convo(&self, id: &str) -> impl Future<Output = Result<(), ApiError>> + Send {
         Client::accept_convo(self, id)

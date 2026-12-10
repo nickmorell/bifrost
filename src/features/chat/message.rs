@@ -19,6 +19,8 @@ pub enum Msg {
     Messages(String, Fetch, Result<Page<ChatMessage>, ApiError>),
     Scrolled(String, Viewport),
     Draft(String, String),
+    /// Reply to a message in a chat (convo, message), or stop replying with `None`.
+    Reply(String, Option<String>),
     Send(String),
     Sent(String, Result<Box<ChatMessage>, ApiError>),
     Accept(String),

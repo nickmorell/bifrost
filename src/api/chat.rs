@@ -158,12 +158,14 @@ impl Client {
         conv(&out.convo)
     }
 
-    /// Sends a message, optionally sharing a post, and returns it as sent.
+    /// Sends a message, optionally sharing a post or replying to another message in
+    /// the chat, and returns it as sent.
     pub async fn send_message(
         &self,
         convo: &str,
         text: &str,
         post: Option<StrongRef>,
+        reply_to: Option<String>,
     ) -> Result<ChatMessage, ApiError> {
         let mut message = json!({"text": text});
         let facets = self.facets(text).await;
@@ -172,6 +174,9 @@ impl Client {
         }
         if let Some(p) = &post {
             message["embed"] = json!({"$type": "app.bsky.embed.record", "record": strong_ref(p)});
+        }
+        if let Some(id) = reply_to {
+            message["replyTo"] = json!({"messageId": id});
         }
         let input = json!({"convoId": convo, "message": message});
         let out = chat!(self, |api| api

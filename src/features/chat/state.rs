@@ -46,6 +46,8 @@ pub struct ChatThread {
     pub error: Option<String>,
     pub draft: String,
     pub sending: bool,
+    /// The message the draft replies to.
+    pub replying: Option<String>,
 }
 
 #[derive(Debug, Default)]

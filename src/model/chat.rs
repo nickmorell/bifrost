@@ -71,6 +71,9 @@ pub struct ChatMessage {
     pub embed: Option<Embed>,
     #[serde(default)]
     pub reactions: Vec<Reaction>,
+    /// The message this one replies to, as Bluesky sends it along (one level only).
+    #[serde(default, deserialize_with = "lenient_reply")]
+    pub reply_to: Option<Box<ChatMessage>>,
 }
 
 impl ChatMessage {
@@ -164,6 +167,12 @@ fn lenient_message<'de, D: serde::Deserializer<'de>>(
     Ok(serde_json::from_value(v).ok())
 }
 
+fn lenient_reply<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<Box<ChatMessage>>, D::Error> {
+    Ok(lenient_message(d)?.map(Box::new))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,6 +184,27 @@ mod tests {
             "id": id, "rev": id, "sender": {"did": sender}, "sentAt": at, "text": id
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn a_reply_carries_the_message_it_answers() {
+        let m: ChatMessage = serde_json::from_value(json!({
+            "id": "b", "sender": {"did": "y"}, "text": "yes",
+            "replyTo": {"$type": "chat.bsky.convo.defs#messageView",
+                        "id": "a", "sender": {"did": "x"}, "text": "lunch?"}
+        }))
+        .unwrap();
+        assert_eq!(
+            m.reply_to.as_ref().map(|r| r.preview()),
+            Some("lunch?".into())
+        );
+        // A message we can't read (from before you joined a group) is left out.
+        let odd: ChatMessage = serde_json::from_value(json!({
+            "id": "b", "sender": {"did": "y"}, "text": "yes",
+            "replyTo": {"$type": "chat.bsky.convo.defs#messageBeforeUserJoinedGroupView"}
+        }))
+        .unwrap();
+        assert!(odd.reply_to.is_none());
     }
 
     #[test]

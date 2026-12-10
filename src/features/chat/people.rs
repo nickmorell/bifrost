@@ -171,7 +171,7 @@ impl Chats {
                 let api = api.clone();
                 let i = id.clone();
                 Update::task(Task::perform(
-                    async move { api.send_message(&i, &text, Some(post)).await },
+                    async move { api.send_message(&i, &text, Some(post), None).await },
                     move |r| Msg::Shared(id.clone(), r.map(Box::new)),
                 ))
             }
