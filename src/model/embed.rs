@@ -180,6 +180,8 @@ pub struct QuotedPost {
     pub labels: Vec<Label>,
     #[serde(default)]
     pub indexed_at: String,
+    /// When the quoted post was last edited; `None` if it never was.
+    pub edited_at: Option<String>,
     op_thread_post_index: Option<u32>,
     op_thread_post_count: Option<u32>,
 }

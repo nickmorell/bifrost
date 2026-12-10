@@ -218,6 +218,9 @@ pub(in crate::app) fn quoted_post<'a>(
     ]
     .spacing(gap::S)
     .align_y(Alignment::Center);
+    if let Some(at) = &q.edited_at {
+        top = top.push(ui::faint("·")).push(pc::edited(at));
+    }
     if let Some((i, n)) = q.thread_place() {
         top = top.push(ui::faint("·")).push(ui::tip(
             ui::faint(format!("{i}/{n}")),
