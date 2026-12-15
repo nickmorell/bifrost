@@ -7,6 +7,7 @@
 **A native desktop client for Bluesky and the wider AT Protocol network.**
 Written in Rust with [iced](https://iced.rs) for Windows, macOS and Linux. No browser engine, no telemetry, and
 every connection to an outside service is off until you turn it on.
+Website: [nickmorell.github.io/bifrost](https://nickmorell.github.io/bifrost/).
 
 ![The BiFrost home timeline](docs/screenshots/timeline.png)
 

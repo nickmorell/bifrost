@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiFrost: one desktop app for Bluesky and the Atmosphere</title>
+  <meta name="description" content="BiFrost is a free, open-source desktop client for Bluesky, written in Rust for Windows, macOS and Linux. No telemetry, no ads, no AI features, and every outside service stays off until you turn it on.">
+  <meta name="theme-color" content="#151517">
+  <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="brand/bifrost-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="brand/bifrost-256.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BiFrost: one desktop app for Bluesky and the Atmosphere">
+  <meta property="og:description" content="A free, open-source desktop client for Bluesky on Windows, macOS and Linux.">
+  <meta property="og:image" content="https://nickmorell.github.io/bifrost/media/social.png">
+  <meta property="og:url" content="https://nickmorell.github.io/bifrost/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/JetBrainsMono-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="BiFrost home">
+        <img src="brand/mark.svg" alt="" width="34" height="16">
+        <span>BiFrost</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#atmosphere">Atmosphere</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/nickmorell/bifrost">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">Free and open source · Windows · macOS · Linux</p>
+          <h1>One desktop app for Bluesky and the&nbsp;Atmosphere.</h1>
+          <p class="lead">
+            BiFrost is a native Bluesky client written in Rust. It's a real desktop app, not a website
+            in a frame, with no telemetry, no ads and no AI features. Apps from the wider AT Protocol
+            network are built in, and each one stays off until you turn it on.
+          </p>
+          <div class="cta">
+            <a class="btn btn-accent" id="hero-download" href="#download">Download BiFrost</a>
+            <a class="btn btn-ghost" href="https://github.com/nickmorell/bifrost">View on GitHub</a>
+          </div>
+          <p class="fine" id="hero-version">Version 0.1: early, so expect rough edges and tell us about them.</p>
+        </div>
+        <figure class="window hero-shot">
+          <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="screenshots/timeline.png" width="1100" height="820"
+               alt="The BiFrost home timeline with feed tabs, quoted posts and images">
+        </figure>
+      </div>
+    </section>
+
+    <section class="trailer" aria-labelledby="trailer-title">
+      <div class="wrap">
+        <h2 id="trailer-title" class="center">See it in 30 seconds</h2>
+        <div class="video">
+          <video controls preload="none" playsinline poster="media/trailer-poster.jpg" width="1920" height="1080">
+            <source src="media/trailer.mp4" type="video/mp4">
+            <a href="media/trailer.mp4">Watch the BiFrost trailer</a>
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="why-title">
+      <div class="wrap">
+        <h2 id="why-title" class="center">Why BiFrost</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Native and light</h3>
+            <p>A calm, roomy desktop app that works well from the keyboard, with a tray icon and desktop notifications. No browser engine underneath.</p>
+          </article>
+          <article class="card">
+            <h3>Free, all of it</h3>
+            <p>Several accounts, drafts, scheduled posts, columns, translation and private collections. Nothing sits behind a subscription.</p>
+          </article>
+          <article class="card">
+            <h3>Local first</h3>
+            <p>Your reading position, filters, full-text search index and collections live on your computer. Bluesky never sees them.</p>
+          </article>
+          <article class="card">
+            <h3>Off by default</h3>
+            <p>Every connection to an outside service is switched off until you turn it on, and a switched-off integration makes no requests at all.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase" aria-label="Features">
+      <div class="wrap">
+        <div class="row">
+          <div class="row-text">
+            <h2>Every feed, your way</h2>
+            <p>Pin feeds and lists as tabs, or switch to deck mode and put any number of columns side by side. BiFrost keeps your place in each one, even after a restart.</p>
+            <ul>
+              <li>Per-feed filters: hide reposts, replies or quotes, media only, a minimum number of likes</li>
+              <li>Threads with reply lines, rich quotes, galleries of up to ten images, GIFs and video</li>
+              <li>Thread numbers like "2/5", an "edited" mark, and an option to hide like counts</li>
+            </ul>
+          </div>
+          <figure class="window"><div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="screenshots/thread.png" width="1100" height="820" loading="lazy" alt="A thread with reply lines">
+          </figure>
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <h2>Notifications that stay quiet</h2>
+            <p>Likes and reposts are grouped so the replies that matter stand out. Turn on desktop notifications and the tray badge if you want them.</p>
+            <ul>
+              <li>Search Bluesky, or search everything you've already seen, offline, with <code>from:</code>, <code>since:</code> and <code>domain:</code> filters</li>
+              <li>Bookmarks and private collections kept on your computer</li>
+              <li>Your own posting statistics, worked out on your machine</li>
+            </ul>
+          </div>
+          <figure class="window"><div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="screenshots/notifications.png" width="1100" height="820" loading="lazy" alt="Grouped notifications">
+          </figure>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <h2>Chats and writing</h2>
+            <p>One-to-one and group chats with message requests, replies and reactions. A composer that splits long posts into threads for you.</p>
+            <ul>
+              <li>Mentions, hashtags, link cards, alt text reminders, videos up to 10 minutes</li>
+              <li>Drafts, scheduled posts, and controls for who can reply to and quote you</li>
+              <li>Several accounts, signed in with your browser or an app password</li>
+            </ul>
+          </div>
+          <figure class="window"><div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="screenshots/chat.png" width="1100" height="820" loading="lazy" alt="A one-to-one chat">
+          </figure>
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <h2>Live, right in your timeline</h2>
+            <p>Watch Streamplace live streams with chat, see a LIVE ring on people streaming now, and show your own ring when you go live.</p>
+            <ul>
+              <li>Built-in video player, and a pick of speakers or headphones</li>
+              <li>Dark, light and match-system themes, text zoom and a data saver mode</li>
+              <li>Bluesky's content labels, muted words, moderation lists and link warnings</li>
+            </ul>
+          </div>
+          <figure class="window"><div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="screenshots/live.png" width="1700" height="960" loading="lazy" alt="A Streamplace live stream with chat beside it">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="atmosphere" aria-labelledby="atmo-title">
+      <div class="wrap">
+        <h2 id="atmo-title" class="center">A home for the Atmosphere</h2>
+        <p class="center sub">Bluesky is one of many apps built on the AT Protocol. BiFrost aims to be the one place to use them, with the account you already have.</p>
+
+        <div class="apps">
+          <article class="app">
+            <h3>Streamplace</h3>
+            <p>A Live screen, streamer pages, live chat and LIVE rings on avatars.</p>
+          </article>
+          <article class="app">
+            <h3>Tangled</h3>
+            <p>Repository, issue and pull request cards with stars, language and state.</p>
+          </article>
+          <article class="app">
+            <h3>ATstore</h3>
+            <p>Browse apps and services built on the AT Protocol, kept on your computer for offline use.</p>
+          </article>
+          <article class="app">
+            <h3>Standard.site and WhiteWind</h3>
+            <p>Long-form articles open in a built-in reader, straight from the author's own records.</p>
+          </article>
+        </div>
+
+        <h3 class="center minor">Cards for links people share</h3>
+        <ul class="chips" aria-label="Link card integrations">
+          <li>YouTube</li><li>Vimeo</li><li>Twitch</li><li>Spotify</li><li>Apple Music</li>
+          <li>SoundCloud</li><li>Bandcamp</li><li>GitHub</li><li>GIPHY</li><li>Tenor</li>
+          <li>Flickr</li><li>FreeMix</li><li>Translation</li>
+        </ul>
+        <p class="center note">
+          <strong>Every integration is off by default.</strong> Turn them on one by one in Settings.
+          The <a href="https://github.com/nickmorell/bifrost#integrations">README</a> lists exactly who
+          BiFrost contacts once you do. More AT Protocol apps are on the way.
+        </p>
+      </div>
+    </section>
+
+    <section id="download" class="download" aria-labelledby="dl-title">
+      <div class="wrap">
+        <h2 id="dl-title" class="center">Download</h2>
+        <p class="center sub" id="dl-version">The latest release, straight from GitHub.</p>
+        <div class="dl-grid">
+          <a class="dl" data-asset="windows-x86_64.zip" data-os="windows" href="https://github.com/nickmorell/bifrost/releases/latest">
+            <span class="dl-os">Windows</span><span class="dl-detail">64-bit · .zip</span>
+          </a>
+          <a class="dl" data-asset="macos-arm64.zip" data-os="mac" href="https://github.com/nickmorell/bifrost/releases/latest">
+            <span class="dl-os">macOS</span><span class="dl-detail">Apple silicon · .zip</span>
+          </a>
+          <a class="dl" data-asset="macos-x86_64.zip" data-os="mac" href="https://github.com/nickmorell/bifrost/releases/latest">
+            <span class="dl-os">macOS</span><span class="dl-detail">Intel · .zip</span>
+          </a>
+          <a class="dl" data-asset="linux-x86_64.tar.gz" data-os="linux" href="https://github.com/nickmorell/bifrost/releases/latest">
+            <span class="dl-os">Linux</span><span class="dl-detail">x86-64 · .tar.gz</span>
+          </a>
+        </div>
+        <div class="dl-notes">
+          <p><strong>macOS:</strong> the builds aren't signed yet, so macOS blocks the first launch. Open
+            <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>.
+            <a href="https://github.com/nickmorell/bifrost#readme">Step by step</a>.</p>
+          <p>Every download has a signed build provenance attestation.
+            <a href="https://github.com/nickmorell/bifrost/releases">All releases</a> ·
+            <a href="https://github.com/nickmorell/bifrost#building-from-source">Build from source</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div>
+          <h2 id="contact-title">Building on the AT Protocol? Get in touch.</h2>
+          <p>If you make an Atmosphere app and want it to feel at home in BiFrost, we'd love to hear about it.
+            The same goes for bug reports, ideas and questions.</p>
+        </div>
+        <div class="cta">
+          <a class="btn btn-accent" href="https://github.com/nickmorell/bifrost/discussions">GitHub Discussions</a>
+          <a class="btn btn-ghost" href="https://bsky.app/profile/bifrostapp.bsky.social">@bifrostapp on Bluesky</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="made" aria-labelledby="made-title">
+      <div class="wrap narrow">
+        <h2 id="made-title">How BiFrost is made</h2>
+        <p>BiFrost is a personal project, built with a lot of help from AI coding tools (Claude), and we want to be
+          upfront about that. The app itself is deliberately AI-free: no AI summaries, no AI-ranked timelines and no
+          AI writing in your posts. Social media should stay a place for people.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p><img src="brand/mark.svg" alt="" width="26" height="12"> BiFrost · Apache-2.0 ·
+        <a href="https://github.com/nickmorell/bifrost">Source</a> ·
+        <a href="https://github.com/nickmorell/bifrost/blob/main/SECURITY.md">Security</a></p>
+      <p class="fine">This site has no cookies, analytics or trackers. The download buttons ask GitHub for the latest
+        release. BiFrost is an independent project and is not affiliated with Bluesky Social PBC.</p>
+    </div>
+  </footer>
+</body>
+</html>

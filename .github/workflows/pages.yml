@@ -1,0 +1,61 @@
+# Publishes the website in site/ to GitHub Pages (nickmorell.github.io/bifrost).
+# The screenshots, brand files and fonts are copied in from where the app and
+# README already keep them, so there is one copy of each in the repository.
+# Every action is pinned to a commit; Dependabot proposes updates monthly.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/screenshots/**"
+      - "assets/brand/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# One deployment at a time; a newer one waits instead of cancelling a live upload.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/screenshots _site/brand _site/fonts
+          cp -R site/. _site/
+          cp docs/screenshots/*.png _site/screenshots/
+          cp assets/brand/icon.svg assets/brand/mark.svg _site/brand/
+          cp assets/brand/png/bifrost-32.png assets/brand/png/bifrost-256.png _site/brand/
+          cp assets/fonts/JetBrainsMono-Regular.ttf assets/fonts/JetBrainsMono-SemiBold.ttf \
+            assets/fonts/OFL.txt _site/fonts/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site/
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

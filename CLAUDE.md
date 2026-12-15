@@ -48,6 +48,7 @@ by Claude.
 | `src/translate` | `Translator`: the translation services and their API keys, kept in a `SecretStore` and read off the window's thread; implements `api::service::TranslateApi` |
 | `assets/` | Public assets only (fonts, icons, licences), embedded at build time. `assets/brand` holds the app icon and mark (see `docs/brand.md`); `build.rs` puts the icon into the Windows program |
 | `tests/architecture.rs` | The module rules below, as tests |
+| `site/` | The website on GitHub Pages: plain HTML, CSS and a little JavaScript, no build step. `.github/workflows/pages.yml` copies in `docs/screenshots`, the brand files and fonts, and publishes it on every change to `main` |
 
 New code goes where this table says it lives. Ask before moving existing code to a
 different module.
