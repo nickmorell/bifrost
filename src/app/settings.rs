@@ -81,6 +81,9 @@ impl App {
                     self.handle(Message::Nav(nav::Msg::OpenRoute(Route::Moderation)))
                 }
                 Event::CheckUpdates(on) => self.set_check_updates(on),
+                Event::InstallUpdates(on) => self.set_install_updates(on),
+                Event::InstallUpdate => self.updates_update(super::updates::Msg::Install),
+                Event::Restart => self.updates_update(super::updates::Msg::Restart),
                 Event::ReportProblem => self.report_problem(),
                 Event::Browse(url) => self.handle(Message::Nav(nav::Msg::Browse(url))),
                 Event::Wipe => self.remove_all_data(),
@@ -181,6 +184,7 @@ impl App {
                 .then_some(self.settings.close_to_tray),
             version: crate::api::github::VERSION,
             update: self.update_check(),
+            install_updates: self.settings.install_updates,
             speaker: self.settings.sound_output.clone(),
         }
     }

@@ -1,5 +1,4 @@
-//! The About card: which version this is, the opt-in update check, and reporting a
-//! problem on GitHub.
+//! The About card: which version this is, updates, and reporting a problem on GitHub.
 
 use super::super::message::Msg;
 use super::super::props::{Prefs, UpdateCheck};
@@ -10,6 +9,7 @@ use iced::widget::{column, row, text};
 use iced::{Alignment, Element, Length};
 
 pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element<'static, M> {
+    let checking = p.update != UpdateCheck::Off;
     let mut col = column![
         column![
             text(format!("BiFrost {}", p.version))
@@ -20,12 +20,20 @@ pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element
         .spacing(gap::XS),
         switch_row(
             "Check for updates",
-            "When BiFrost starts, it asks GitHub whether a newer version is out. GitHub sees your IP address and nothing else. BiFrost never updates itself.",
-            p.update != UpdateCheck::Off,
+            "When BiFrost starts, it asks GitHub whether a newer version is out. GitHub sees your IP address and nothing else.",
+            checking,
             move |on| lift(Msg::CheckUpdates(on)),
         ),
     ]
     .spacing(gap::L);
+    if checking {
+        col = col.push(switch_row(
+            "Install updates automatically",
+            "Downloads a newer version from GitHub, checks it is the one the release signed, and puts it in place. It starts the next time you open BiFrost.",
+            p.install_updates,
+            move |on| lift(Msg::InstallUpdates(on)),
+        ));
+    }
     if let Some(found) = status(&p.update, lift) {
         col = col.push(found);
     }
@@ -44,25 +52,51 @@ pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element
     .into()
 }
 
-/// What the update check found, under its switch.
+/// What the update check found, under its switches.
 fn status<M: Clone + 'static>(
     check: &UpdateCheck,
     lift: fn(Msg) -> M,
 ) -> Option<Element<'static, M>> {
+    let found = |words: String, buttons: Vec<Element<'static, M>>| {
+        row![
+            text(words)
+                .size(size::BODY)
+                .font(theme::MEDIUM)
+                .width(Length::Fill)
+        ]
+        .extend(buttons)
+        .spacing(gap::L)
+        .align_y(Alignment::Center)
+        .into()
+    };
     Some(match check {
         UpdateCheck::Off => return None,
         UpdateCheck::Checking => ui::muted("Checking…").into(),
         UpdateCheck::UpToDate => ui::muted("You have the newest version.").into(),
         UpdateCheck::Failed(why) => ui::muted(format!("Couldn't check for updates: {why}")).into(),
-        UpdateCheck::Available { version, url } => row![
-            text(format!("BiFrost {version} is out."))
-                .size(size::BODY)
-                .font(theme::MEDIUM)
-                .width(Length::Fill),
-            ghost("Download", lift(Msg::OpenRelease(url.clone()))),
-        ]
-        .spacing(gap::L)
-        .align_y(Alignment::Center)
-        .into(),
+        UpdateCheck::Available { version, url } => found(
+            format!("BiFrost {version} is out."),
+            vec![
+                ghost("Download", lift(Msg::OpenRelease(url.clone()))).into(),
+                ui::secondary("Install")
+                    .on_press(lift(Msg::InstallUpdate))
+                    .into(),
+            ],
+        ),
+        UpdateCheck::Installing { version } => {
+            ui::muted(format!("Downloading BiFrost {version}…")).into()
+        }
+        UpdateCheck::Installed { version } => found(
+            format!("BiFrost {version} is ready. It starts the next time you open BiFrost."),
+            vec![
+                ui::secondary("Restart now")
+                    .on_press(lift(Msg::Restart))
+                    .into(),
+            ],
+        ),
+        UpdateCheck::InstallFailed { version, url, why } => found(
+            format!("Couldn't install BiFrost {version}: {why}"),
+            vec![ghost("Download", lift(Msg::OpenRelease(url.clone()))).into()],
+        ),
     })
 }

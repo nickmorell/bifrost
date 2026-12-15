@@ -146,6 +146,34 @@ jobs:
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
 
+      # The public half of the signing key, which the app has built in.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: repo
+          sparse-checkout: assets/updates
+
+      # Automatic updates install a download only when this signature of the checksum
+      # list matches the key built into BiFrost. The secret is the minisign secret key
+      # (made without a password, see README "Making a release"). Checking it against the
+      # public key here stops a release whose updates every copy would refuse.
+      - name: Sign the checksums for automatic updates
+        working-directory: dist
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if [ -z "$MINISIGN_SECRET_KEY" ]; then
+            echo "::error::The MINISIGN_SECRET_KEY secret is missing, so automatic updates would refuse this release"
+            exit 1
+          fi
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key"
+          minisign -S -s "$key" -m SHA256SUMS.txt -t "BiFrost ${GITHUB_REF_NAME}"
+          rm -f "$key"
+          minisign -V -p ../repo/assets/updates/minisign.pub -m SHA256SUMS.txt
+
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dist/bifrost-*
@@ -180,7 +208,10 @@ jobs:
             to `~/.local/bin`, `bifrost.desktop` to `~/.local/share/applications` and `bifrost.png` to
             `~/.local/share/icons/hicolor/256x256/apps`.
 
-          `SHA256SUMS.txt` lists the checksum of every file. To check a download was built by this
+          If BiFrost already installs updates for you (Settings > About), it picks this version up on its own.
+
+          `SHA256SUMS.txt` lists the checksum of every file, and `SHA256SUMS.txt.minisig` is its signature
+          (`minisign -Vm SHA256SUMS.txt -p minisign.pub`, with the key in `assets/updates`). To check a download was built by this
           repository's release workflow, run `gh attestation verify <file> --repo nickmorell/bifrost`.
           NOTES
           sed -i "s/@TAG@/$GITHUB_REF_NAME/g" notes.md
