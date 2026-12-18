@@ -25,6 +25,7 @@ impl Screen {
             Msg::DataSaver(on) => Update::event(Event::DataSaver(on)),
             Msg::Moderation => Update::event(Event::Moderation),
             Msg::CheckUpdates(on) => Update::event(Event::CheckUpdates(on)),
+            Msg::CheckNow => Update::event(Event::CheckNow),
             Msg::InstallUpdates(on) => Update::event(Event::InstallUpdates(on)),
             Msg::InstallUpdate => Update::event(Event::InstallUpdate),
             Msg::Restart => Update::event(Event::Restart),

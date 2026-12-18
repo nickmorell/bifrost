@@ -86,6 +86,7 @@ impl App {
                     self.handle(Message::Nav(nav::Msg::OpenRoute(Route::Moderation)))
                 }
                 Event::CheckUpdates(on) => self.set_check_updates(on),
+                Event::CheckNow => self.updates_update(super::updates::Msg::CheckNow),
                 Event::InstallUpdates(on) => self.set_install_updates(on),
                 Event::InstallUpdate => self.updates_update(super::updates::Msg::Install),
                 Event::Restart => self.updates_update(super::updates::Msg::Restart),
@@ -190,6 +191,7 @@ impl App {
                 .then_some(self.settings.close_to_tray),
             version: crate::api::github::VERSION,
             update: self.update_check(),
+            check_updates: self.settings.check_updates,
             install_updates: self.settings.install_updates,
             speaker: self.settings.sound_output.clone(),
         }

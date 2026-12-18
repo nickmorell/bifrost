@@ -108,7 +108,7 @@ talks to once you do.
 | Streamplace | A Live screen, streamer pages, live chat and LIVE rings on avatars | Streamplace |
 | ATstore | An ATstore screen for browsing apps and services built on the AT Protocol, kept on your computer for offline use | ATstore (`atstore.fyi`), and Bluesky's image CDN for icons |
 | Translation | Translate posts on request | MyMemory, DeepL or a LibreTranslate server you choose |
-| Check for updates (Settings → About, or the question on first start) | Asks once per start whether a newer BiFrost is out; with "Install updates automatically" it downloads it, checks its signature and checksum, and installs it for the next start | GitHub (`api.github.com`, `github.com` release downloads) |
+| Updates (Settings → About, or the question on first start) | "Check automatically" asks once per start whether a newer BiFrost is out, and the "Check for updates" button asks once when you press it; with "Install updates automatically" it downloads it, checks its signature and checksum, and installs it for the next start | GitHub (`api.github.com`, `github.com` release downloads) |
 
 ## Privacy and security
 

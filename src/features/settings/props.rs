@@ -45,8 +45,10 @@ pub struct Prefs {
     pub close_to_tray: Option<bool>,
     /// This build's version.
     pub version: &'static str,
-    /// The opt-in update check and what it found.
+    /// What the update check found.
     pub update: UpdateCheck,
+    /// Whether BiFrost looks for a newer version each time it starts.
+    pub check_updates: bool,
     /// Whether a newer version is installed without asking.
     pub install_updates: bool,
     /// The id of the device sound plays through, or `None` for the system's default.
@@ -67,9 +69,10 @@ impl std::fmt::Display for Speaker {
     }
 }
 
-/// The opt-in check for a newer BiFrost, as Settings shows it.
+/// The check for a newer BiFrost, as Settings shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum UpdateCheck {
+    /// Nothing was looked for yet.
     #[default]
     Off,
     Checking,

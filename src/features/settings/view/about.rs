@@ -9,7 +9,6 @@ use iced::widget::{column, row, text};
 use iced::{Alignment, Element, Length};
 
 pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element<'static, M> {
-    let checking = p.update != UpdateCheck::Off;
     let mut col = column![
         column![
             text(format!("BiFrost {}", p.version))
@@ -19,14 +18,14 @@ pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element
         ]
         .spacing(gap::XS),
         switch_row(
-            "Check for updates",
+            "Check automatically",
             "When BiFrost starts, it asks GitHub whether a newer version is out. GitHub sees your IP address and nothing else.",
-            checking,
+            p.check_updates,
             move |on| lift(Msg::CheckUpdates(on)),
         ),
     ]
     .spacing(gap::L);
-    if checking {
+    if p.check_updates {
         col = col.push(switch_row(
             "Install updates automatically",
             "Downloads a newer version from GitHub, checks it is the one the release signed, and puts it in place. It starts the next time you open BiFrost.",
@@ -34,10 +33,8 @@ pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element
             move |on| lift(Msg::InstallUpdates(on)),
         ));
     }
-    if let Some(found) = status(&p.update, lift) {
-        col = col.push(found);
-    }
-    col.push(
+    col.push(status(&p.update, lift))
+        .push(
         row![
             titled(
                 "Report a problem",
@@ -52,11 +49,8 @@ pub(super) fn card<M: Clone + 'static>(p: &Prefs, lift: fn(Msg) -> M) -> Element
     .into()
 }
 
-/// What the update check found, under its switches.
-fn status<M: Clone + 'static>(
-    check: &UpdateCheck,
-    lift: fn(Msg) -> M,
-) -> Option<Element<'static, M>> {
+/// What the update check found, under its switches, and the button to look now.
+fn status<M: Clone + 'static>(check: &UpdateCheck, lift: fn(Msg) -> M) -> Element<'static, M> {
     let found = |words: String, buttons: Vec<Element<'static, M>>| {
         row![
             text(words)
@@ -69,11 +63,22 @@ fn status<M: Clone + 'static>(
         .align_y(Alignment::Center)
         .into()
     };
-    Some(match check {
-        UpdateCheck::Off => return None,
+    let look = |words: String| {
+        row![
+            ui::muted(words).width(Length::Fill),
+            ui::secondary("Check for updates").on_press(lift(Msg::CheckNow)),
+        ]
+        .spacing(gap::L)
+        .align_y(Alignment::Center)
+        .into()
+    };
+    match check {
+        UpdateCheck::Off => look(
+            "Ask GitHub once, now, whether a newer version is out. It sees your IP address and nothing else.".into(),
+        ),
         UpdateCheck::Checking => ui::muted("Checking…").into(),
-        UpdateCheck::UpToDate => ui::muted("You have the newest version.").into(),
-        UpdateCheck::Failed(why) => ui::muted(format!("Couldn't check for updates: {why}")).into(),
+        UpdateCheck::UpToDate => look("You have the newest version.".into()),
+        UpdateCheck::Failed(why) => look(format!("Couldn't check for updates: {why}")),
         UpdateCheck::Available { version, url } => found(
             format!("BiFrost {version} is out."),
             vec![
@@ -98,5 +103,5 @@ fn status<M: Clone + 'static>(
             format!("Couldn't install BiFrost {version}: {why}"),
             vec![ghost("Download", lift(Msg::OpenRelease(url.clone()))).into()],
         ),
-    })
+    }
 }

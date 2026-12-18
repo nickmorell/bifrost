@@ -8,7 +8,7 @@ fn about_shows_the_version_and_reports_a_problem() {
     {
         let mut ui = simulator(&s);
         assert!(ui.find("BiFrost 0.1.0").is_ok());
-        assert!(ui.find("Checking…").is_err(), "the check is off");
+        assert!(ui.find("Checking…").is_err(), "nothing is checked yet");
     }
     assert!(matches!(press(&s, "Report…")[..], [Msg::ReportProblem]));
     assert_eq!(s.update(Msg::ReportProblem).events, [Event::ReportProblem]);
@@ -75,6 +75,40 @@ fn the_update_check_says_what_it_found() {
 }
 
 #[test]
+fn the_button_checks_with_the_automatic_check_off() {
+    let s = Screen::default();
+    let shown = |update| {
+        Simulator::with_size(
+            iced::Settings::default(),
+            Size::new(1024.0, 4000.0),
+            screen_with(&s, Prefs { update, ..prefs() }),
+        )
+    };
+    for update in [
+        UpdateCheck::Off,
+        UpdateCheck::UpToDate,
+        UpdateCheck::Failed("no connection".into()),
+    ] {
+        let mut ui = shown(update);
+        ui.click("Check for updates").unwrap();
+        let msgs: Vec<Msg> = ui.into_messages().collect();
+        assert!(matches!(&msgs[..], [Msg::CheckNow]));
+    }
+    let mut ui = shown(UpdateCheck::Checking);
+    assert!(ui.find("Check for updates").is_err(), "one at a time");
+
+    let mut ui = shown(UpdateCheck::Available {
+        version: "0.2.0".into(),
+        url: "https://x/0.2.0".into(),
+    });
+    assert!(ui.find("Install").is_ok(), "what it found is offered");
+    assert!(
+        ui.find("Install updates automatically").is_err(),
+        "the automatic check stays off"
+    );
+}
+
+#[test]
 fn updates_install_from_settings() {
     let s = Screen::default();
     let shown = |p: Prefs| {
@@ -91,6 +125,7 @@ fn updates_install_from_settings() {
     );
     let checking = Prefs {
         update: UpdateCheck::UpToDate,
+        check_updates: true,
         ..prefs()
     };
     let mut ui = shown(checking.clone());
