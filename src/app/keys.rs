@@ -84,6 +84,9 @@ impl App {
         if self.interaction_edit.is_some() && key == Key::Named(Named::Escape) {
             return self.handle(Message::Interaction(interaction::Msg::Close));
         }
+        if self.actions.redrafting().is_some() && key == Key::Named(Named::Escape) {
+            return self.handle(Message::Action(actions::Msg::CancelRedraft));
+        }
         if self.chats.new_chat.is_some() && key == Key::Named(Named::Escape) {
             return self.handle(Message::Chat(chat::Msg::CloseNew));
         }
@@ -113,6 +116,7 @@ impl App {
         if self.composer.is_some()
             || self.profile.editor().is_some()
             || self.interaction_edit.is_some()
+            || self.actions.redrafting().is_some()
             || self.chats.new_chat.is_some()
             || self.chats.share.is_some()
             || self.lists.editor.is_some()

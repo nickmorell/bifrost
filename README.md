@@ -60,6 +60,7 @@ Website: [nickmorell.github.io/bifrost](https://nickmorell.github.io/bifrost/).
   missing), videos up to 10 minutes, post language and content warnings
 - Threads: write a long post and split it into numbered posts, or mark the breaks yourself with `---`
 - Drafts, scheduled posts, and controls for who can reply to and quote your posts
+- Delete and redraft: take a post down and open its text again to fix it
 - Go live: show a LIVE ring on your profile while you stream
 
 **Everything else**

@@ -247,6 +247,16 @@ fn drafts_round_trip() {
 }
 
 #[test]
+fn opening_a_kept_post_fetches_its_link_card() {
+    let open = |text: &str| {
+        let mut c = Composer::default().with_text(text);
+        c.update(Msg::Opened, &Fake, &Fake).task.units()
+    };
+    assert_eq!(open("see https://x.test/y"), 1);
+    assert_eq!(open("no link"), 0);
+}
+
+#[test]
 fn who_can_reply_asks_for_your_lists() {
     let mut c = Composer::default();
     assert!(matches!(
