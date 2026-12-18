@@ -35,6 +35,12 @@ pub enum Msg {
     Moderation,
     /// "Check for updates" was switched.
     CheckUpdates(bool),
+    /// "Install updates automatically" was switched.
+    InstallUpdates(bool),
+    /// "Install" was pressed for a newer version.
+    InstallUpdate,
+    /// "Restart" was pressed once a newer version is in place.
+    Restart,
     /// "Report a problem" was pressed.
     ReportProblem,
     /// The download link of a newer version was pressed, with its release page.
@@ -80,6 +86,13 @@ pub enum Event {
     Moderation,
     /// Save whether BiFrost looks for a newer version, and look now when it does.
     CheckUpdates(bool),
+    /// Save whether a newer version is installed without asking, and install the one
+    /// already found when it is.
+    InstallUpdates(bool),
+    /// Download and install the newer version that was found.
+    InstallUpdate,
+    /// Start the newer version and quit this one.
+    Restart,
     /// Open a new GitHub issue in the browser, with this build's details filled in.
     ReportProblem,
     /// Open this page in the browser.

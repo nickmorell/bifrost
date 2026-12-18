@@ -19,6 +19,8 @@ iced = { version = "0.14", default-features = false, features = ["wgpu", "tiny-s
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
 # OS notifications (shown from a blocking thread).
 notify-rust = "4"
+# Checks the signature on an update's checksum list.
+minisign-verify = "0.3"
 keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 open = "5.4.4"
 # The built-in video player: H.264 decoding, AAC decoding and sound output.
@@ -29,8 +31,14 @@ rodio = { version = "0.23", default-features = false, features = ["playback"] }
 rpassword = "7.5.4"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
+# The checksum of a downloaded update.
+sha2 = "0.10"
 # The system tray icon and its menu.
 tray-icon = "0.26"
+# Unpacking a downloaded update: zip on Windows and macOS, tar.gz on Linux.
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 symphonia = { version = "0.6", default-features = false, features = ["aac", "mp3"] }
 thiserror = "2.0.21"
 # Live stream chat arrives over a websocket.

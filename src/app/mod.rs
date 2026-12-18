@@ -187,8 +187,8 @@ pub struct App {
     alerts: crate::features::alerts::Alerts,
     notifier: Arc<dyn crate::platform::notify::Notifier>,
     tray: tray::TrayState,
-    /// What the opt-in update check found this run.
-    update: crate::features::settings::UpdateCheck,
+    /// What the opt-in update check found and installed this run.
+    updates: updates::Updates,
 }
 
 impl App {
@@ -256,11 +256,12 @@ impl App {
             alerts: crate::features::alerts::Alerts::default(),
             notifier: Arc::new(crate::platform::notify::System),
             tray: tray::TrayState::default(),
-            update: crate::features::settings::UpdateCheck::Off,
+            updates: updates::Updates::default(),
         };
         app.images.set_lazy(app.settings.data_saver);
         crate::video::speakers::use_speaker(app.settings.sound_output.clone());
         std::thread::spawn(image_cache::trim);
+        std::thread::spawn(crate::platform::update::tidy);
         let task = Task::batch([
             app.restore_task(),
             theme::system::current().map(|a| Message::Window(window::Msg::SystemTheme(a))),

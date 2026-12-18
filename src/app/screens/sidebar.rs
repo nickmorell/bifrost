@@ -143,12 +143,20 @@ impl App {
         col.into()
     }
 
-    /// "BiFrost 0.2.0 is out", when the opt-in update check found a newer version.
+    /// "BiFrost 0.2.0 is out" when the update check found a newer version, and
+    /// "Restart for BiFrost 0.2.0" once it is installed.
     fn update_link(&self, rail: bool) -> Option<Element<'_, Message>> {
-        let UpdateCheck::Available { version, url } = self.update_check() else {
-            return None;
+        let (label, press) = match self.update_check() {
+            UpdateCheck::Available { version, url } => (
+                format!("BiFrost {version} is out"),
+                Message::Nav(nav::Msg::Browse(url)),
+            ),
+            UpdateCheck::Installed { version } => (
+                format!("Restart for BiFrost {version}"),
+                Message::Updates(crate::app::updates::Msg::Restart),
+            ),
+            _ => return None,
         };
-        let label = format!("BiFrost {version} is out");
         let mut content = row![icon(Icon::Download, icon_size::M, Tone::Accent)]
             .spacing(gap::S)
             .align_y(Alignment::Center);
@@ -159,7 +167,7 @@ impl App {
             .width(Length::Fill)
             .padding(gap::S)
             .style(theme::row_button)
-            .on_press(Message::Nav(nav::Msg::Browse(url)));
+            .on_press(press);
         Some(if rail {
             ui::tip(link, label)
         } else {

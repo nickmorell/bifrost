@@ -33,6 +33,14 @@ impl App {
                 _ => Task::none(),
             };
         }
+        if self.asks_about_updates() {
+            return match key.as_ref() {
+                Key::Named(Named::Escape) => {
+                    self.handle(Message::Updates(super::updates::Msg::Answer(false)))
+                }
+                _ => Task::none(),
+            };
+        }
         if self.popups.select_text.is_some() {
             return match key.as_ref() {
                 Key::Named(Named::Escape) => {

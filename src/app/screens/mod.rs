@@ -131,6 +131,12 @@ impl App {
                 Message::Popup(popups::Msg::ConfirmLink(false)),
             ));
         }
+        if self.asks_about_updates() {
+            layers = layers.push(modal(
+                super::updates::question(),
+                Message::Updates(super::updates::Msg::Answer(false)),
+            ));
+        }
         if let Some(v) = &self.viewer {
             layers = layers.push(super::media::viewer_view(self, v));
         }

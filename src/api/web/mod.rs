@@ -1,6 +1,6 @@
 //! Public web resources: link previews through Bluesky's card service, plain
 //! downloads such as images, the ATstore directory, and BiFrost's own GitHub
-//! repository.
+//! repository and the updates it publishes.
 
 use super::client::ApiClient;
 use super::{ApiError, LinkCard};
@@ -8,6 +8,7 @@ use crate::net::{Method, Transport, shared};
 
 pub mod atstore;
 pub mod github;
+pub mod update;
 
 /// Bluesky's link preview service, as the official app uses.
 pub struct CardService<'a>(pub &'a dyn Transport);

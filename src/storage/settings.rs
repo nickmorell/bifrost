@@ -78,6 +78,13 @@ pub struct Settings {
     /// Asks GitHub for the newest release at start-up. Off until turned on.
     #[serde(default)]
     pub check_updates: bool,
+    /// Downloads and installs a newer release once the check finds one, ready for the
+    /// next start. Only with `check_updates`.
+    #[serde(default)]
+    pub install_updates: bool,
+    /// The one-time question about staying up to date was answered.
+    #[serde(default)]
+    pub update_question_seen: bool,
     /// The speakers or headphones sound plays through, by device id. None is the
     /// system's default.
     #[serde(default)]
@@ -143,6 +150,8 @@ impl Default for Settings {
             alt_reminder: true,
             data_saver: false,
             check_updates: false,
+            install_updates: false,
+            update_question_seen: false,
             sound_output: None,
         }
     }
@@ -276,8 +285,14 @@ mod tests {
     #[test]
     fn the_update_check_is_off_until_switched_on() {
         assert!(!Settings::default().check_updates);
+        assert!(!Settings::default().install_updates);
         let old: Settings = serde_json::from_str(r#"{"zoom":1.0}"#).unwrap();
         assert!(!old.check_updates);
+        assert!(!old.install_updates);
+        assert!(
+            !old.update_question_seen,
+            "people updating are asked once too"
+        );
     }
 
     #[test]

@@ -105,7 +105,7 @@ talks to once you do.
 | Streamplace | A Live screen, streamer pages, live chat and LIVE rings on avatars | Streamplace |
 | ATstore | An ATstore screen for browsing apps and services built on the AT Protocol, kept on your computer for offline use | ATstore (`atstore.fyi`), and Bluesky's image CDN for icons |
 | Translation | Translate posts on request | MyMemory, DeepL or a LibreTranslate server you choose |
-| Check for updates (Settings → About) | Asks once per start whether a newer BiFrost is out; never updates itself | GitHub (`api.github.com`) |
+| Check for updates (Settings → About, or the question on first start) | Asks once per start whether a newer BiFrost is out; with "Install updates automatically" it downloads it, checks its signature and checksum, and installs it for the next start | GitHub (`api.github.com`, `github.com` release downloads) |
 
 ## Privacy and security
 
@@ -193,6 +193,17 @@ and Dependabot proposes dependency and action updates once a month.
    [Releases page](https://github.com/nickmorell/bifrost/releases), then publish it.
 
 The build stops if the tag and the version in `Cargo.toml` differ.
+
+Automatic updates only install a release whose `SHA256SUMS.txt` is signed with the release key. Set the key up once:
+
+1. Install [minisign](https://jedisct1.github.io/minisign/) and run `minisign -G -W -p minisign.pub -s minisign.key`
+   (`-W` leaves the key without a password, so the workflow can use it).
+2. Copy `minisign.pub` over `assets/updates/minisign.pub` and commit it. Every build has this key built in.
+3. Add the whole content of `minisign.key` as the repository secret `MINISIGN_SECRET_KEY`
+   (Settings → Secrets and variables → Actions), then keep `minisign.key` somewhere safe and off this computer's
+   synced folders. Losing it means a new key, and copies with the old one built in can then only update by hand.
+
+The release workflow signs the checksum list and stops if the secret is missing or doesn't match the committed key.
 
 ## Roadmap
 

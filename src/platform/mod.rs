@@ -9,3 +9,4 @@ pub mod locale;
 pub mod notify;
 pub mod paths;
 pub mod tray;
+pub mod update;

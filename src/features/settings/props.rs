@@ -46,6 +46,8 @@ pub struct Prefs {
     pub version: &'static str,
     /// The opt-in update check and what it found.
     pub update: UpdateCheck,
+    /// Whether a newer version is installed without asking.
+    pub install_updates: bool,
     /// The id of the device sound plays through, or `None` for the system's default.
     pub speaker: Option<String>,
 }
@@ -65,8 +67,9 @@ impl std::fmt::Display for Speaker {
 }
 
 /// The opt-in check for a newer BiFrost, as Settings shows it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum UpdateCheck {
+    #[default]
     Off,
     Checking,
     UpToDate,
@@ -77,4 +80,19 @@ pub enum UpdateCheck {
     },
     /// The check didn't get an answer, in words for people.
     Failed(String),
+    /// A newer version is being downloaded and put in place.
+    Installing {
+        version: String,
+    },
+    /// A newer version is in place and starts with the next start.
+    Installed {
+        version: String,
+    },
+    /// A newer version couldn't be installed, in words for people; `url` is its
+    /// release page, to download it by hand.
+    InstallFailed {
+        version: String,
+        url: String,
+        why: String,
+    },
 }

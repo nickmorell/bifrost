@@ -1,5 +1,5 @@
-//! BiFrost's own GitHub repository: the newest release, for the opt-in update check,
-//! and the page that opens a new issue with the details a report needs already filled
+//! BiFrost's own GitHub repository: the newest release, for the opt-in update check
+//! and the automatic updates (see [`super::update`]), and the page that opens a new issue with the details a report needs already filled
 //! in. Nothing here is sent anywhere until the person asks.
 
 use crate::api::ApiError;
@@ -18,6 +18,16 @@ pub struct Release {
     /// The version, without the tag's leading `v`.
     pub version: String,
     /// The release's page, where its downloads are.
+    pub url: String,
+    /// The files attached to it.
+    pub assets: Vec<Asset>,
+}
+
+/// A file attached to a release.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct Asset {
+    pub name: String,
+    #[serde(rename = "browser_download_url")]
     pub url: String,
 }
 
@@ -46,12 +56,15 @@ impl GitHub<'_> {
         struct Latest {
             tag_name: String,
             html_url: String,
+            #[serde(default)]
+            assets: Vec<Asset>,
         }
         let latest: Latest = self.get("/releases/latest", &[]).await?;
         let version = latest.tag_name.trim_start_matches('v');
         Ok(is_newer(version, current).then(|| Release {
             version: version.to_string(),
             url: latest.html_url,
+            assets: latest.assets,
         }))
     }
 }
@@ -117,7 +130,8 @@ mod tests {
         let net = Fake::default()
             .reply(
                 200,
-                r#"{"tag_name":"v0.2.0","html_url":"https://github.com/nickmorell/bifrost/releases/tag/v0.2.0","draft":false}"#,
+                r#"{"tag_name":"v0.2.0","html_url":"https://github.com/nickmorell/bifrost/releases/tag/v0.2.0","draft":false,
+                    "assets":[{"name":"SHA256SUMS.txt","browser_download_url":"https://github.com/nickmorell/bifrost/releases/download/v0.2.0/SHA256SUMS.txt","size":10}]}"#,
             )
             .reply(200, r#"{"tag_name":"v0.1.0","html_url":"https://x"}"#)
             .reply(404, r#"{"message":"Not Found"}"#);
@@ -127,6 +141,10 @@ mod tests {
             Some(Release {
                 version: "0.2.0".into(),
                 url: "https://github.com/nickmorell/bifrost/releases/tag/v0.2.0".into(),
+                assets: vec![Asset {
+                    name: "SHA256SUMS.txt".into(),
+                    url: "https://github.com/nickmorell/bifrost/releases/download/v0.2.0/SHA256SUMS.txt".into(),
+                }],
             })
         );
         let seen = &net.seen()[0];
