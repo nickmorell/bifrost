@@ -25,9 +25,11 @@ mod lang;
 mod list;
 mod live;
 mod notification;
+mod notify_prefs;
 mod post;
 mod prefs;
 mod privacy;
+mod subscription;
 mod support;
 mod translation;
 
@@ -68,9 +70,11 @@ pub use live::{
     live_service,
 };
 pub use notification::Notification;
+pub use notify_prefs::{NotifyKind, NotifyPref, NotifyPrefs};
 pub use post::{ByteSlice, Facet, FacetFeature, PostRecord, PostView, PostViewer};
 pub use prefs::{
     FeedSource, FollowingPrefs, LabelVisibility, MutedWord, PrefEdit, Preferences, SavedFeed,
 };
 pub use privacy::{DECLARATION as VISIBILITY_DECLARATION, Privacy, set_logged_out};
+pub use subscription::{Subscribable, Subscription};
 pub use translation::{TranslateService, Translation, base_lang, browser_url};

@@ -243,6 +243,10 @@ impl settings::Host<Message> for App {
         self.privacy_settings()
     }
 
+    fn notify_prefs(&self) -> Element<'_, Message> {
+        self.notify_prefs.view().map(Message::NotifyPrefs)
+    }
+
     fn chats(&self) -> Element<'_, Message> {
         self.chat_settings()
     }

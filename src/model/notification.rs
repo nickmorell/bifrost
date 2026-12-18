@@ -9,7 +9,8 @@ pub struct Notification {
     pub uri: AtUri,
     pub cid: String,
     pub author: Author,
-    /// like, repost, follow, mention, reply, quote, starterpack-joined, ...
+    /// like, repost, follow, mention, reply, quote, subscribed-post,
+    /// starterpack-joined, ...
     pub reason: String,
     pub reason_subject: Option<AtUri>,
     #[serde(default)]
@@ -22,10 +23,10 @@ pub struct Notification {
 
 impl Notification {
     /// The post this notification is about, if any: the notifying post itself for
-    /// replies, mentions and quotes, the liked or reposted post otherwise.
+    /// replies, mentions, quotes and accounts whose bell is on, the liked or reposted post otherwise.
     pub fn subject_uri(&self) -> Option<&AtUri> {
         match self.reason.as_str() {
-            "reply" | "mention" | "quote" => Some(&self.uri),
+            "reply" | "mention" | "quote" | "subscribed-post" => Some(&self.uri),
             "like" | "repost" | "like-via-repost" | "repost-via-repost" => {
                 self.reason_subject.as_ref()
             }

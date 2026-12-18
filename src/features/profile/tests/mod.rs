@@ -1,6 +1,7 @@
 //! Profiles: what gets loaded when, what failures keep, the "Edit profile" dialog,
 //! and the profile screen.
 
+mod bell;
 mod fake;
 mod live;
 

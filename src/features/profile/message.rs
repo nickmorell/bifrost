@@ -4,7 +4,7 @@ use super::edit;
 use super::live::LiveMsg;
 use super::tab::Tab;
 use crate::api::ApiError;
-use crate::model::{Did, FeedGenerator, FeedSource, ListInfo, PeopleKind, Profile};
+use crate::model::{Did, FeedGenerator, FeedSource, ListInfo, PeopleKind, Profile, Subscription};
 
 /// A message for profiles.
 #[derive(Debug, Clone)]
@@ -26,6 +26,10 @@ pub enum Msg {
     Mute(Did, bool),
     /// Block (`true`) or unblock.
     Block(Did, bool),
+    /// The bell's menu was opened (`true`) or closed.
+    Bell(bool),
+    /// What to be notified about was picked in the bell's menu.
+    Subscribe(Did, Subscription),
     /// "Message" was pressed.
     Message(Did),
     /// "Lists" was pressed: add the account to lists, by its name.
@@ -63,6 +67,7 @@ pub enum Event {
     Follow(Did, bool),
     Mute(Did, bool),
     Block(Did, bool),
+    Subscribe(Did, Subscription),
     Message(Did),
     AddToLists(Did, String),
     Report(Did),

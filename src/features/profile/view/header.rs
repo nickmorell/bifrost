@@ -165,8 +165,8 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         out
     }
 
-    /// Edit and go live for your own profile; follow, message, mute, block and the
-    /// rest for anyone else's.
+    /// Edit and go live for your own profile; follow, message, the bell, mute, block
+    /// and the rest for anyone else's.
     fn actions(&self, p: &'a Profile, live: bool) -> Row<'a, M> {
         let mut actions = Row::new().spacing(gap::S).align_y(Alignment::Center);
         if p.did == self.me {
@@ -205,6 +205,9 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
                     })
                     .on_press(self.msg(Msg::Message(did.clone()))),
                 );
+            if let Some(bell) = self.bell(p) {
+                actions = actions.push(bell);
+            }
             if let Some(url) = p.germ() {
                 actions = actions.push(ui::tip(
                     ui::secondary("Message on Germ")

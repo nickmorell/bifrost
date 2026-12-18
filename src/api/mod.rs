@@ -22,8 +22,8 @@ use crate::auth::oauth::{OAuth, OAuthAgent};
 use crate::auth::xrpc::Xrpc;
 use crate::auth::{AccountManager, Session};
 use crate::model::{
-    AtUri, Author, Did, FeedGenerator, FeedItem, FeedSource, Interaction, ListInfo, Notification,
-    Page, PeopleKind, PostView, PrefEdit, Preferences, Profile, StrongRef, ThreadNode, Trend, tid,
+    AtUri, Author, Did, FeedGenerator, FeedItem, FeedSource, Interaction, ListInfo, Page,
+    PeopleKind, PostView, PrefEdit, Preferences, Profile, StrongRef, ThreadNode, Trend, tid,
 };
 use crate::storage::secrets::KeyringStore;
 use atrium_api::agent::Configure;
@@ -75,6 +75,7 @@ macro_rules! xrpc {
 mod articles;
 mod lists;
 mod live;
+mod notifications;
 mod post_lists;
 mod posting;
 mod privacy;
@@ -422,40 +423,6 @@ impl Client {
             .actor
             .get_profile(conv(json!({ "actor": actor }))?));
         conv(&out) // all of it, so fields atrium doesn't know yet (`links`) survive
-    }
-
-    pub async fn notifications(
-        &self,
-        cursor: Option<String>,
-    ) -> Result<Page<Notification>, ApiError> {
-        let out = xrpc!(self, |a| a.api.app.bsky.notification.list_notifications(
-            conv(json!({"limit": PAGE_SIZE, "cursor": cursor}))?
-        ));
-        Ok(Page {
-            items: lenient_items(conv(&out.notifications)?),
-            cursor: out.data.cursor.clone(),
-        })
-    }
-
-    pub async fn unread_count(&self) -> Result<u64, ApiError> {
-        let out = xrpc!(self, |a| a
-            .api
-            .app
-            .bsky
-            .notification
-            .get_unread_count(conv(json!({}))?));
-        Ok(out.count.max(0) as u64)
-    }
-
-    pub async fn mark_notifications_seen(&self) -> Result<(), ApiError> {
-        let now = now_iso();
-        xrpc!(self, |a| a
-            .api
-            .app
-            .bsky
-            .notification
-            .update_seen(conv(json!({ "seenAt": now }))?));
-        Ok(())
     }
 
     pub async fn preferences(&self) -> Result<Preferences, ApiError> {

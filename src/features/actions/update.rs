@@ -6,7 +6,7 @@ use super::change::{ActorChange, PostChange};
 use super::message::{Event, Known, Made, Msg, Toggle, Undo};
 use crate::api::service::ActionsApi;
 use crate::features::Update;
-use crate::model::{AtUri, Did, Mine, StrongRef};
+use crate::model::{AtUri, Did, Mine, StrongRef, Subscription};
 use iced::Task;
 
 type Out = Update<Msg, Event>;
@@ -109,6 +109,29 @@ impl Actions {
                     Update::event(Event::Actor(did, ActorChange::Muted(on))),
                     undo,
                     async move { api.mute(&d, on).await },
+                )
+            }
+            Msg::Subscribe(did, what) => {
+                let was = known
+                    .actor(&did)
+                    .map_or(Subscription::OFF, |v| v.subscription());
+                let api = api.clone();
+                let undo = Undo::Actor(
+                    did.clone(),
+                    ActorChange::Subscribed(was),
+                    "change notifications for this account",
+                );
+                let toast = if what == Subscription::OFF {
+                    "You won't be notified about their posts."
+                } else {
+                    "You'll be notified when they post."
+                };
+                let shown = Update::event(Event::Actor(did.clone(), ActorChange::Subscribed(what)))
+                    .and(Event::Toast(toast.into()));
+                write(
+                    shown,
+                    undo,
+                    async move { api.notify_about(&did, what).await },
                 )
             }
             Msg::Created(made, Ok(uri)) => Update::event(match made {

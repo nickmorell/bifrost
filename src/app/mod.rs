@@ -34,6 +34,7 @@ mod moderation;
 mod music;
 mod nav;
 mod notifications;
+mod notify_prefs;
 mod people;
 mod pictures;
 mod places;
@@ -133,6 +134,7 @@ pub struct App {
     pref_saver: crate::features::prefs::Saver,
     moderation: moderation::Moderation,
     notifications: notifications::Notifications,
+    notify_prefs: notify_prefs::NotifyPrefs,
     settings_screen: crate::features::settings::Screen,
     search: search::Search,
 
@@ -217,6 +219,7 @@ impl App {
             pref_saver: crate::features::prefs::Saver::default(),
             moderation: moderation::Moderation::default(),
             notifications: notifications::Notifications::default(),
+            notify_prefs: notify_prefs::NotifyPrefs::default(),
             settings_screen: crate::features::settings::Screen::default(),
             search: search::Search::default(),
             routes: vec![Route::Home],
@@ -314,6 +317,7 @@ impl App {
             Message::Thread(msg) => self.thread_update(msg),
             Message::Profile(msg) => self.profile_update(msg),
             Message::Notifications(msg) => self.notifications_update(msg),
+            Message::NotifyPrefs(msg) => self.notify_prefs_update(msg),
             Message::Settings(msg) => self.settings_update(msg),
             Message::Tray(msg) => self.tray_update(msg),
             Message::Updates(msg) => self.updates_update(msg),
@@ -385,10 +389,6 @@ impl App {
             Message::Session(..) => Task::none(),
         }
     }
-
-    // ---- Post and actor state ----------------------------------------------------
-
-    // ---- Images --------------------------------------------------------------------
 }
 
 /// How long a notice stays up before it fades on its own.

@@ -1,6 +1,6 @@
 //! People: profiles and how you relate to them.
 
-use super::{ActorStatus, AtUri, Did, Label, Mine, StrongRef};
+use super::{ActorStatus, AtUri, Did, Label, Mine, StrongRef, Subscribable, Subscription};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -13,6 +13,8 @@ pub struct ActorViewer {
     pub blocked_by: bool,
     pub following: Option<Mine>,
     pub followed_by: Option<AtUri>,
+    /// What you get a notification about when they post. Only profiles carry this.
+    pub activity_subscription: Option<Subscription>,
 }
 
 /// Basic profile, as embedded in posts and notifications.
@@ -79,6 +81,7 @@ impl Verification {
 pub struct Associated {
     /// Where to message them on Germ, an end-to-end encrypted messenger.
     pub germ: Option<Germ>,
+    pub activity_subscription: Option<Subscribable>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

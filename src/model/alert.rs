@@ -12,17 +12,20 @@ pub enum AlertKind {
     Likes,
     Reposts,
     Follows,
+    /// Posts by accounts whose bell you turned on.
+    Posts,
     /// Direct messages.
     Messages,
 }
 
 impl AlertKind {
-    pub const ALL: [AlertKind; 6] = [
+    pub const ALL: [AlertKind; 7] = [
         AlertKind::Mentions,
         AlertKind::Replies,
         AlertKind::Likes,
         AlertKind::Reposts,
         AlertKind::Follows,
+        AlertKind::Posts,
         AlertKind::Messages,
     ];
 
@@ -34,13 +37,14 @@ impl AlertKind {
             "like" | "like-via-repost" => AlertKind::Likes,
             "repost" | "repost-via-repost" => AlertKind::Reposts,
             "follow" => AlertKind::Follows,
+            "subscribed-post" => AlertKind::Posts,
             _ => return None,
         })
     }
 }
 
-/// Which kinds are switched on. Mentions and direct messages are on to begin with;
-/// the rest would be noise for most people.
+/// Which kinds are switched on. Mentions, direct messages and posts by accounts you
+/// asked to hear from are on to begin with; the rest would be noise for most people.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Alerts {
@@ -49,6 +53,7 @@ pub struct Alerts {
     pub likes: bool,
     pub reposts: bool,
     pub follows: bool,
+    pub posts: bool,
     pub messages: bool,
     /// Whether a direct message's notice shows what it says, not just who sent it.
     /// Off to begin with, so a message can't be read off a locked or shared screen.
@@ -63,6 +68,7 @@ impl Default for Alerts {
             likes: false,
             reposts: false,
             follows: false,
+            posts: true,
             messages: true,
             message_text: false,
         }
@@ -80,7 +86,7 @@ impl Alerts {
 
     /// Whether any notification kind (anything but direct messages) is on.
     pub fn any_notifications(&self) -> bool {
-        self.mentions || self.replies || self.likes || self.reposts || self.follows
+        self.mentions || self.replies || self.likes || self.reposts || self.follows || self.posts
     }
 
     fn slot(&self, kind: AlertKind) -> &bool {
@@ -90,6 +96,7 @@ impl Alerts {
             AlertKind::Likes => &self.likes,
             AlertKind::Reposts => &self.reposts,
             AlertKind::Follows => &self.follows,
+            AlertKind::Posts => &self.posts,
             AlertKind::Messages => &self.messages,
         }
     }
@@ -101,6 +108,7 @@ impl Alerts {
             AlertKind::Likes => &mut self.likes,
             AlertKind::Reposts => &mut self.reposts,
             AlertKind::Follows => &mut self.follows,
+            AlertKind::Posts => &mut self.posts,
             AlertKind::Messages => &mut self.messages,
         }
     }
@@ -111,10 +119,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn mentions_and_messages_are_on_by_default() {
+    fn what_you_asked_for_is_on_by_default() {
         let a = Alerts::default();
         let on: Vec<AlertKind> = AlertKind::ALL.into_iter().filter(|k| a.is_on(*k)).collect();
-        assert_eq!(on, [AlertKind::Mentions, AlertKind::Messages]);
+        assert_eq!(
+            on,
+            [AlertKind::Mentions, AlertKind::Posts, AlertKind::Messages]
+        );
     }
 
     #[test]

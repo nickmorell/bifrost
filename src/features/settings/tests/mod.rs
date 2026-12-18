@@ -18,6 +18,9 @@ impl Host<Msg> for Plain {
     fn privacy(&self) -> Element<'_, Msg> {
         text("Privacy switches").into()
     }
+    fn notify_prefs(&self) -> Element<'_, Msg> {
+        text("Notification settings").into()
+    }
     fn chats(&self) -> Element<'_, Msg> {
         text("Who can message you").into()
     }

@@ -2,6 +2,7 @@
 //! packs are drawn by the app, so these views build the app's own message type `M`
 //! through [`View::lift`].
 
+mod bell;
 mod header;
 mod live;
 

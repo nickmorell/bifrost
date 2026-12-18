@@ -8,7 +8,10 @@ pub(super) const MAX_EACH: usize = 3;
 
 /// Whether a notification's notice carries its post's text.
 pub(super) fn needs_text(n: &Notification) -> bool {
-    matches!(n.reason.as_str(), "mention" | "reply" | "quote")
+    matches!(
+        n.reason.as_str(),
+        "mention" | "reply" | "quote" | "subscribed-post"
+    )
 }
 
 pub(super) fn for_notification(n: &Notification, text: Option<&str>) -> Notice {
@@ -22,6 +25,7 @@ pub(super) fn for_notification(n: &Notification, text: Option<&str>) -> Notice {
         "repost" => format!("{who} reposted your post"),
         "repost-via-repost" => format!("{who} reposted your repost"),
         "follow" => format!("{who} followed you"),
+        "subscribed-post" => format!("{who} posted"),
         other => format!("{who}: {other}"),
     };
     Notice {
