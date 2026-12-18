@@ -102,12 +102,15 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
         let subject = n
             .subject_uri()
             .and_then(|u| self.notifications.subjects.get(u));
-        if matches!(n.reason.as_str(), "reply" | "mention" | "quote")
-            && let Some(p) = subject
+        if matches!(
+            n.reason.as_str(),
+            "reply" | "mention" | "quote" | "subscribed-post"
+        ) && let Some(p) = subject
         {
             let (i, label) = match n.reason.as_str() {
                 "reply" => (Icon::Reply, "replied to you"),
                 "mention" => (Icon::Bell, "mentioned you"),
+                "subscribed-post" => (Icon::Bell, "posted"),
                 _ => (Icon::Quote, "quoted your post"),
             };
             return column![

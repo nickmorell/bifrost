@@ -25,6 +25,8 @@ pub trait Host<M> {
     fn translation(&self) -> Element<'_, M>;
     /// The Privacy card.
     fn privacy(&self) -> Element<'_, M>;
+    /// The card with Bluesky's own notification settings.
+    fn notify_prefs(&self) -> Element<'_, M>;
     /// The "Who can message you" card.
     fn chats(&self) -> Element<'_, M>;
     /// The signed-in accounts, with switch, log out and "Add another account".
@@ -66,6 +68,8 @@ impl<'a, H: Host<M>, M: Clone + 'static> View<'a, H, M> {
         col = section(col, "Chats").push(ui::card(self.host.chats()).padding(gap::L));
         col = section(col, "Notifications")
             .push(ui::card(notifications::card(p, lift)).padding(gap::L));
+        col = section(col, "Notifications on Bluesky")
+            .push(ui::card(self.host.notify_prefs()).padding(gap::L));
         col = section(col, "Moderation")
             .push(ui::card(parts::moderation(p.muted_words, lift)).padding(gap::XS));
         col =

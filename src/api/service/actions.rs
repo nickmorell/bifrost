@@ -1,11 +1,11 @@
 //! The writes behind what you do to posts and accounts.
 
 use crate::api::{ApiError, Client};
-use crate::model::{AtUri, Interaction, StrongRef};
+use crate::model::{AtUri, Interaction, StrongRef, Subscription};
 
-/// Likes, reposts, bookmarks, deleting, pinning, muting threads, following, muting and
-/// blocking. Each call returns a future that can move to another thread, so it can run
-/// as an iced task.
+/// Likes, reposts, bookmarks, deleting, pinning, muting threads, following, muting,
+/// blocking and being notified about posts. Each call returns a future that can move to
+/// another thread, so it can run as an iced task.
 pub trait ActionsApi: Clone + Send + Sync + 'static {
     fn like(&self, post: &StrongRef) -> impl Future<Output = Result<AtUri, ApiError>> + Send;
     fn repost(&self, post: &StrongRef) -> impl Future<Output = Result<AtUri, ApiError>> + Send;
@@ -25,6 +25,12 @@ pub trait ActionsApi: Clone + Send + Sync + 'static {
     fn block(&self, did: &str) -> impl Future<Output = Result<AtUri, ApiError>> + Send;
     /// Mutes (`true`) or unmutes an account.
     fn mute(&self, did: &str, mute: bool) -> impl Future<Output = Result<(), ApiError>> + Send;
+    /// Chooses which of an account's posts you are notified about.
+    fn notify_about(
+        &self,
+        did: &str,
+        what: Subscription,
+    ) -> impl Future<Output = Result<(), ApiError>> + Send;
     /// Who can reply to and quote one of your posts.
     fn post_interaction(
         &self,
@@ -78,6 +84,13 @@ impl ActionsApi for Client {
         } else {
             Client::unmute(self, did).await
         }
+    }
+    fn notify_about(
+        &self,
+        did: &str,
+        what: Subscription,
+    ) -> impl Future<Output = Result<(), ApiError>> + Send {
+        Client::notify_about(self, did, what)
     }
     fn post_interaction(
         &self,

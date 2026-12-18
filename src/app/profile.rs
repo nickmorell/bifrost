@@ -41,6 +41,9 @@ impl App {
                 Event::Block(did, on) => {
                     self.handle(Message::Action(actions::Msg::Block(did, toggle(on))))
                 }
+                Event::Subscribe(did, what) => {
+                    self.handle(Message::Action(actions::Msg::Subscribe(did, what)))
+                }
                 Event::Message(did) => self.handle(Message::Chat(chat::Msg::MessagePerson(did))),
                 Event::AddToLists(did, name) => {
                     self.handle(Message::Lists(lists::Msg::AddTo(did, name)))

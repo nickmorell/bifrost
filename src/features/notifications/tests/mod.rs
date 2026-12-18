@@ -20,7 +20,7 @@ const POST: &str = "at://did:plc:me/app.bsky.feed.post/p1";
 fn note(reason: &str, who: &str, at: &str, following: bool) -> Notification {
     // Replies, mentions and quotes are posts themselves.
     let kind = match reason {
-        "reply" | "mention" | "quote" => "post",
+        "reply" | "mention" | "quote" | "subscribed-post" => "post",
         other => other,
     };
     serde_json::from_value(json!({
@@ -272,6 +272,26 @@ fn the_list_groups_likes_and_offers_to_follow_back() {
         &ui.into_messages().collect::<Vec<_>>()[..],
         [Msg::OpenProfile(d)] if d == "did:plc:bob"
     ));
+}
+
+#[test]
+fn a_post_by_someone_whose_bell_is_on_shows_the_post() {
+    let mut n = Notifications::default();
+    let posted = note(
+        "subscribed-post",
+        "did:plc:ann",
+        "2026-10-04T10:00:00Z",
+        false,
+    );
+    let posts = vec![post(posted.uri.as_str(), "New song out")];
+    run(
+        &mut n,
+        Msg::Loaded(false, Ok((page(vec![posted]), posts))),
+        false,
+    );
+    let mut ui = simulator(list(&n));
+    assert!(ui.find("ann posted").is_ok());
+    assert!(ui.find("New song out").is_ok());
 }
 
 #[test]

@@ -161,6 +161,7 @@ impl App {
         self.moderation.clear();
         self.feeds.forget();
         self.notifications = notifications::Notifications::default();
+        self.notify_prefs = super::notify_prefs::NotifyPrefs::default();
         self.alerts = crate::features::alerts::Alerts::default();
         self.search = search::Search::default();
         self.revealed.clear();

@@ -20,6 +20,7 @@ pub mod live;
 pub mod login;
 pub mod moderation;
 pub mod notifications;
+pub mod notify_prefs;
 pub mod people;
 pub mod prefs;
 pub mod privacy;

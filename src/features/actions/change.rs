@@ -1,6 +1,6 @@
 //! Changes to the posts and accounts the app has cached.
 
-use crate::model::{ActorViewer, Mine, PostView};
+use crate::model::{ActorViewer, Mine, PostView, Subscription};
 
 /// A change to every copy of one post.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,6 +38,8 @@ impl PostChange {
 /// A change to how you relate to one account, on every copy of it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActorChange {
+    /// What you are notified about when they post.
+    Subscribed(Subscription),
     Following(Option<Mine>),
     Blocking(Option<Mine>),
     Muted(bool),
@@ -46,6 +48,7 @@ pub enum ActorChange {
 impl ActorChange {
     pub fn apply(&self, v: &mut ActorViewer) {
         match self {
+            ActorChange::Subscribed(what) => v.activity_subscription = Some(*what),
             ActorChange::Following(mine) => v.following.clone_from(mine),
             ActorChange::Blocking(mine) => v.blocking.clone_from(mine),
             ActorChange::Muted(on) => v.muted = *on,

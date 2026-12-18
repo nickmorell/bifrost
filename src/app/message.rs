@@ -3,8 +3,8 @@
 use super::{
     ProfileTab, account, actions, articles, atstore, cards, chat, collections, compose, composer,
     deck, drafts, feeds, filters, interaction, lists, live, login, moderation, music, nav,
-    notifications, people, pictures, popups, prefs, privacy, search, stats, thread, timeline,
-    translate, tray, updates, video, viewer, window,
+    notifications, notify_prefs, people, pictures, popups, prefs, privacy, search, stats, thread,
+    timeline, translate, tray, updates, video, viewer, window,
 };
 use crate::api::QuoteSort;
 pub use crate::features::actions::Toggle;
@@ -135,6 +135,7 @@ pub enum Message {
     Thread(thread::Msg),
     Profile(crate::features::profile::Msg),
     Notifications(notifications::Msg),
+    NotifyPrefs(notify_prefs::Msg),
     Settings(crate::features::settings::Msg),
     Search(search::Msg),
     Chat(chat::Msg),

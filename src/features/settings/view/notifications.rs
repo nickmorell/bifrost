@@ -21,6 +21,10 @@ fn words(kind: AlertKind) -> (&'static str, &'static str) {
         AlertKind::Likes => ("Likes", "When someone likes your post."),
         AlertKind::Reposts => ("Reposts", "When someone reposts your post."),
         AlertKind::Follows => ("New followers", "When someone follows you."),
+        AlertKind::Posts => (
+            "Posts by people you picked",
+            "When someone whose bell you turned on posts.",
+        ),
         AlertKind::Messages => ("Direct messages", "When someone sends you a message."),
     }
 }

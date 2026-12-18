@@ -44,7 +44,8 @@ Website: [nickmorell.github.io/bifrost](https://nickmorell.github.io/bifrost/).
   player
 - Keeps your place in every feed, and per-feed filters: hide reposts, replies or quotes, media only, a minimum
   number of likes
-- Grouped notifications, with optional desktop notifications and a tray icon
+- Grouped notifications, with optional desktop notifications and a tray icon. Turn on the bell on a profile
+  to hear when someone posts, and change Bluesky's own notification settings in Settings
 - Profiles with their links, pronouns, support buttons and Bluesky's verification checks, custom feeds, lists
   and starter packs
 - Thread posts numbered "2/5", an "edited" mark on edited posts, a robot beside automated accounts, and an

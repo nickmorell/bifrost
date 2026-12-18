@@ -215,6 +215,7 @@ impl App {
             Route::Settings => Task::batch([
                 self.translate_update(super::translate::Msg::ReadKeys),
                 self.privacy_update(super::privacy::Msg::Load),
+                self.notify_prefs_update(super::notify_prefs::Msg::Load),
                 self.chat_enter(),
                 Self::find_speakers(),
             ]),

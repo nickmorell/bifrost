@@ -3,7 +3,7 @@
 use super::*;
 use crate::api::ApiError;
 use crate::api::service::ActionsApi;
-use crate::model::{ActorViewer, AtUri, Did, Interaction, Mine, PostView, StrongRef};
+use crate::model::{ActorViewer, AtUri, Did, Interaction, Mine, PostView, StrongRef, Subscription};
 use serde_json::json;
 use std::future::{Ready, ready};
 
@@ -44,6 +44,13 @@ impl ActionsApi for Fake {
         nothing()
     }
     fn mute(&self, _: &str, _: bool) -> impl Future<Output = Result<(), ApiError>> + Send {
+        nothing()
+    }
+    fn notify_about(
+        &self,
+        _: &str,
+        _: Subscription,
+    ) -> impl Future<Output = Result<(), ApiError>> + Send {
         nothing()
     }
     fn post_interaction(
@@ -192,6 +199,20 @@ fn following_muting_and_bookmarking() {
     // Already bookmarked: nothing to do.
     let (tasks, _) = run(&mut a, &mut c, Msg::Bookmark(uri(), Toggle::On));
     assert_eq!(tasks, 0);
+}
+
+#[test]
+fn the_bell_changes_at_once_and_goes_back_when_refused() {
+    let (mut a, mut c) = (Actions::default(), cache());
+    let did = Did::from("did:plc:a");
+    let on = Subscription::POSTS;
+    let (tasks, _) = run(&mut a, &mut c, Msg::Subscribe(did.clone(), on));
+    assert_eq!((tasks, c.actor.subscription()), (1, on));
+    let undo = message::Undo::Actor(did, ActorChange::Subscribed(Subscription::OFF), "x");
+    let failed = Msg::Done(undo, Err(ApiError::Other("no".into())));
+    let (_, events) = run(&mut a, &mut c, failed);
+    assert_eq!(c.actor.subscription(), Subscription::OFF);
+    assert!(matches!(events.last(), Some(Event::Failed("x", _))));
 }
 
 #[test]

@@ -24,6 +24,7 @@ impl Profiles {
     ) -> Out {
         match msg {
             Msg::Open(actor, tab) => {
+                self.bell_open = false;
                 let profile = if self.by_actor.contains_key(&actor) {
                     Task::none()
                 } else {
@@ -83,6 +84,14 @@ impl Profiles {
             Msg::Follow(did, on) => Update::event(Event::Follow(did, on)),
             Msg::Mute(did, on) => Update::event(Event::Mute(did, on)),
             Msg::Block(did, on) => Update::event(Event::Block(did, on)),
+            Msg::Bell(open) => {
+                self.bell_open = open;
+                Update::none()
+            }
+            Msg::Subscribe(did, what) => {
+                self.bell_open = false;
+                Update::event(Event::Subscribe(did, what))
+            }
             Msg::Message(did) => Update::event(Event::Message(did)),
             Msg::AddToLists(did, name) => Update::event(Event::AddToLists(did, name)),
             Msg::Report(did) => Update::event(Event::Report(did)),

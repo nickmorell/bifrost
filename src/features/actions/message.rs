@@ -2,7 +2,7 @@
 
 use super::change::{ActorChange, PostChange};
 use crate::api::ApiError;
-use crate::model::{ActorViewer, AtUri, Did, PostView, StrongRef};
+use crate::model::{ActorViewer, AtUri, Did, PostView, StrongRef, Subscription};
 
 /// Turning something on or off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +33,8 @@ pub enum Msg {
     Follow(Did, Toggle),
     Mute(Did, Toggle),
     Block(Did, Toggle),
+    /// Get notifications about an account's posts, or [`Subscription::OFF`] for none.
+    Subscribe(Did, Subscription),
     /// A like, repost, follow or block was saved at a URI, or refused.
     Created(Made, Result<AtUri, ApiError>),
     /// A write finished; on failure its change is put back.

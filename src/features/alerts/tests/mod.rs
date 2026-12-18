@@ -18,7 +18,7 @@ fn at(s: &str) -> DateTime<Utc> {
 }
 
 fn note(reason: &str, who: &str, when: &str) -> Notification {
-    let kind = if matches!(reason, "reply" | "mention" | "quote") {
+    let kind = if matches!(reason, "reply" | "mention" | "quote" | "subscribed-post") {
         "post"
     } else {
         reason
@@ -183,6 +183,23 @@ fn mentions_wait_for_their_post_and_carry_its_text() {
             body: "hello @me".into()
         }]
     );
+}
+
+#[test]
+fn a_post_by_someone_whose_bell_is_on_says_what_it_says() {
+    let mut a = started();
+    let n = note("subscribed-post", "did:plc:bob", "2026-01-01T00:01:00Z");
+    let uri = n.uri.clone();
+    let none = run(
+        &mut a,
+        Msg::Notifications(Ok(page(vec![n.clone()]))),
+        Kinds::default(),
+    );
+    assert!(none.is_empty(), "it waits for the post");
+    let posts = Ok(vec![post(uri.as_str(), "new song out")]);
+    let got = run(&mut a, Msg::Posts(vec![n], posts), Kinds::default());
+    assert_eq!(titles(&got), ["bob posted"]);
+    assert_eq!(got[0].body, "new song out");
 }
 
 #[test]

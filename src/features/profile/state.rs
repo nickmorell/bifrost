@@ -22,6 +22,8 @@ pub struct Profiles {
     pub(super) go_live: Option<Form>,
     /// Ending your live status, waiting for Bluesky.
     pub(super) ending_live: bool,
+    /// The bell's menu is open.
+    pub(super) bell_open: bool,
 }
 
 impl Profiles {
