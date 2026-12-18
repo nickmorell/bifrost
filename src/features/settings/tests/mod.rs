@@ -61,6 +61,7 @@ fn prefs() -> Prefs {
         close_to_tray: Some(true),
         version: "0.1.0",
         update: UpdateCheck::Off,
+        check_updates: false,
         install_updates: false,
         speaker: None,
     }
@@ -209,6 +210,7 @@ fn preferences_are_handed_to_the_shell_to_save() {
         s.update(Msg::InstallUpdates(true)).events,
         [Event::InstallUpdates(true)]
     );
+    assert_eq!(s.update(Msg::CheckNow).events, [Event::CheckNow]);
     assert_eq!(s.update(Msg::InstallUpdate).events, [Event::InstallUpdate]);
     assert_eq!(s.update(Msg::Restart).events, [Event::Restart]);
 }

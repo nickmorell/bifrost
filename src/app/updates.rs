@@ -1,10 +1,11 @@
 //! Keeping BiFrost up to date. Nothing contacts GitHub until the person says so, either
-//! in the one-time question on first start or in Settings > About. With "Check for
-//! updates" on, BiFrost asks GitHub once per start whether a newer release is out; with
-//! "Install updates automatically" on as well, it downloads that release, checks its
-//! signature and checksum (`api::web::update`) and puts it in place
+//! in the one-time question on first start or in Settings > About. With "Check
+//! automatically" on, BiFrost asks GitHub once per start whether a newer release is out;
+//! with "Install updates automatically" on as well, it downloads that release, checks
+//! its signature and checksum (`api::web::update`) and puts it in place
 //! (`platform::update`). The new version starts with the next start, or at once with
-//! "Restart now".
+//! "Restart now". The "Check for updates" button asks once, whatever the switches say,
+//! and only offers what it finds unless both are on.
 
 use super::{App, Message, Phase};
 use crate::api::ApiError;
@@ -22,6 +23,8 @@ use std::path::PathBuf;
 pub enum Msg {
     /// Look for a newer version, unless this run already knows the answer.
     Check,
+    /// "Check for updates" was pressed: look now, even with the automatic check off.
+    CheckNow,
     Checked(Result<Option<Release>, ApiError>),
     /// Download and install the newer version that was found.
     Install,
@@ -44,6 +47,42 @@ pub(super) struct Updates {
     relaunch: Option<PathBuf>,
 }
 
+impl Updates {
+    /// Starts a check, unless one is running or a version is being put in place.
+    fn start(&mut self) -> Task<Message> {
+        if matches!(
+            self.check,
+            UpdateCheck::Checking | UpdateCheck::Installing { .. } | UpdateCheck::Installed { .. }
+        ) {
+            return Task::none();
+        }
+        self.check = UpdateCheck::Checking;
+        Task::perform(github::newer_release(), |r| {
+            Message::Updates(Msg::Checked(r))
+        })
+    }
+
+    /// Keeps what a check found. An answer nobody waits for any more, because the
+    /// automatic check was switched off meanwhile, is dropped.
+    fn checked(&mut self, result: Result<Option<Release>, ApiError>) {
+        if self.check != UpdateCheck::Checking {
+            return;
+        }
+        self.check = match result {
+            Ok(Some(r)) => {
+                let found = UpdateCheck::Available {
+                    version: r.version.clone(),
+                    url: r.url.clone(),
+                };
+                self.found = Some(r);
+                found
+            }
+            Ok(None) => UpdateCheck::UpToDate,
+            Err(e) => UpdateCheck::Failed(e.friendly()),
+        };
+    }
+}
+
 impl App {
     pub(super) fn updates_update(&mut self, msg: Msg) -> Task<Message> {
         match msg {
@@ -51,28 +90,12 @@ impl App {
                 if !self.settings.check_updates || self.updates.check != UpdateCheck::Off {
                     return Task::none();
                 }
-                self.updates.check = UpdateCheck::Checking;
-                Task::perform(github::newer_release(), |r| {
-                    Message::Updates(Msg::Checked(r))
-                })
+                self.updates.start()
             }
+            Msg::CheckNow => self.updates.start(),
             Msg::Checked(result) => {
-                if !self.settings.check_updates {
-                    return Task::none();
-                }
-                self.updates.check = match result {
-                    Ok(Some(r)) => {
-                        let found = UpdateCheck::Available {
-                            version: r.version.clone(),
-                            url: r.url.clone(),
-                        };
-                        self.updates.found = Some(r);
-                        found
-                    }
-                    Ok(None) => UpdateCheck::UpToDate,
-                    Err(e) => UpdateCheck::Failed(e.friendly()),
-                };
-                if self.settings.install_updates {
+                self.updates.checked(result);
+                if self.settings.check_updates && self.settings.install_updates {
                     self.updates_update(Msg::Install)
                 } else {
                     Task::none()
@@ -138,12 +161,15 @@ impl App {
         }
     }
 
-    /// Switches the check on (and checks) or off (and forgets what it found). A
-    /// version already put in place stays and starts with the next start.
+    /// Switches the check on (and checks, or installs what the button already found) or
+    /// off (and forgets what it found). A version already put in place stays and starts
+    /// with the next start.
     pub(super) fn set_check_updates(&mut self, on: bool) -> Task<Message> {
         self.settings.check_updates = on;
         self.save_settings();
-        if on {
+        if on && self.settings.install_updates && self.updates.found.is_some() {
+            self.updates_update(Msg::Install)
+        } else if on {
             self.updates_update(Msg::Check)
         } else {
             if self.updates.relaunch.is_none() {
@@ -166,12 +192,7 @@ impl App {
 
     /// What Settings shows for updates.
     pub(super) fn update_check(&self) -> UpdateCheck {
-        match (&self.updates.check, self.settings.check_updates) {
-            (installed @ UpdateCheck::Installed { .. }, _) => installed.clone(),
-            (_, false) => UpdateCheck::Off,
-            (UpdateCheck::Off, true) => UpdateCheck::Checking,
-            (found, true) => found.clone(),
-        }
+        self.updates.check.clone()
     }
 
     /// Opens a new GitHub issue in the browser with this build's details filled in.
@@ -227,4 +248,44 @@ pub(super) fn question<'a>() -> Element<'a, Message> {
     .max_width(layout::DIALOG)
     .style(theme::dialog)
     .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn newer() -> Release {
+        Release {
+            version: "9.0.0".into(),
+            url: "https://x/9.0.0".into(),
+            assets: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_check_runs_one_at_a_time_and_can_be_repeated() {
+        let mut u = Updates::default();
+        assert_eq!(u.start().units(), 1);
+        assert_eq!(u.check, UpdateCheck::Checking);
+        assert_eq!(u.start().units(), 0, "already checking");
+
+        u.checked(Err(ApiError::Other("no".into())));
+        assert!(matches!(u.check, UpdateCheck::Failed(_)));
+        assert_eq!(u.start().units(), 1, "a failed check can be tried again");
+        u.checked(Ok(Some(newer())));
+        assert!(matches!(u.check, UpdateCheck::Available { .. }));
+
+        u.check = UpdateCheck::Installed {
+            version: "9.0.0".into(),
+        };
+        assert_eq!(u.start().units(), 0, "it waits for a restart");
+    }
+
+    #[test]
+    fn an_answer_nobody_waits_for_is_dropped() {
+        let mut u = Updates::default();
+        u.checked(Ok(Some(newer())));
+        assert_eq!(u.check, UpdateCheck::Off);
+        assert!(u.found.is_none());
+    }
 }

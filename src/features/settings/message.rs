@@ -35,8 +35,10 @@ pub enum Msg {
     DataSaver(bool),
     /// The Moderation row was pressed.
     Moderation,
-    /// "Check for updates" was switched.
+    /// "Check automatically" was switched.
     CheckUpdates(bool),
+    /// "Check for updates" was pressed.
+    CheckNow,
     /// "Install updates automatically" was switched.
     InstallUpdates(bool),
     /// "Install" was pressed for a newer version.
@@ -90,6 +92,8 @@ pub enum Event {
     Moderation,
     /// Save whether BiFrost looks for a newer version, and look now when it does.
     CheckUpdates(bool),
+    /// Look for a newer version once, now.
+    CheckNow,
     /// Save whether a newer version is installed without asking, and install the one
     /// already found when it is.
     InstallUpdates(bool),
