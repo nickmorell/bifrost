@@ -1,15 +1,25 @@
 //! Actions: each change shows at once, is saved, and is put back if refused.
 
+mod mute;
+
 use super::*;
 use crate::api::ApiError;
 use crate::api::service::ActionsApi;
-use crate::model::{ActorViewer, AtUri, Did, Interaction, Mine, PostView, StrongRef, Subscription};
+use crate::model::{
+    ActorViewer, AtUri, Did, Interaction, KeptMutes, Mine, Mute, PostView, StrongRef, Subscription,
+    TimedMute,
+};
 use serde_json::json;
 use std::future::{Ready, ready};
 
-/// Writes are never run in these tests; they only count as tasks.
+/// Only muting is ever run in these tests; the other writes just count as tasks.
 #[derive(Clone)]
-struct Fake;
+struct Fake {
+    answer: Result<(), ApiError>,
+}
+
+/// Bluesky accepting every mute.
+const ACCEPTS: Fake = Fake { answer: Ok(()) };
 
 fn nothing<T>() -> Ready<Result<T, ApiError>> {
     ready(Err(ApiError::Other("not run in tests".into())))
@@ -43,8 +53,8 @@ impl ActionsApi for Fake {
     fn block(&self, _: &str) -> impl Future<Output = Result<AtUri, ApiError>> + Send {
         nothing()
     }
-    fn mute(&self, _: &str, _: bool) -> impl Future<Output = Result<(), ApiError>> + Send {
-        nothing()
+    fn mute(&self, _: &str, _: Mute) -> impl Future<Output = Result<(), ApiError>> + Send {
+        ready(self.answer.clone())
     }
     fn notify_about(
         &self,
@@ -73,6 +83,20 @@ impl ActionsApi for Fake {
 struct Cache {
     post: PostView,
     actor: ActorViewer,
+    kept: KeptMutes,
+}
+
+impl Cache {
+    /// Does what an event asks, as the app does.
+    fn apply(&mut self, e: &Event) {
+        match e {
+            Event::Post(_, change) | Event::Thread(_, change) => change.apply(&mut self.post),
+            Event::Actor(_, change) => change.apply(&mut self.actor),
+            Event::MuteEnds(did, end) => self.kept.set_end(did, *end),
+            Event::ShowDespiteList(did, on) => self.kept.show(did, *on),
+            _ => {}
+        }
+    }
 }
 
 impl Known for Cache {
@@ -81,6 +105,9 @@ impl Known for Cache {
     }
     fn actor(&self, _: &Did) -> Option<ActorViewer> {
         Some(self.actor.clone())
+    }
+    fn ended_mutes(&self, now: chrono::DateTime<chrono::Utc>) -> Vec<(Did, TimedMute)> {
+        self.kept.ended(now)
     }
     fn pinned(&self) -> Option<StrongRef> {
         None
@@ -101,18 +128,15 @@ fn cache() -> Cache {
     Cache {
         post,
         actor: ActorViewer::default(),
+        kept: KeptMutes::default(),
     }
 }
 
 /// Runs `msg` and applies what it reports to the cache, as the app does.
 fn run(a: &mut Actions, c: &mut Cache, msg: Msg) -> (usize, Vec<Event>) {
-    let out = a.update(msg, c, &Fake);
+    let out = a.update(msg, c, &ACCEPTS);
     for e in &out.events {
-        match e {
-            Event::Post(_, change) | Event::Thread(_, change) => change.apply(&mut c.post),
-            Event::Actor(_, change) => change.apply(&mut c.actor),
-            _ => {}
-        }
+        c.apply(e);
     }
     (out.task.units(), out.events)
 }
@@ -163,7 +187,7 @@ fn a_refused_unlike_puts_the_like_back() {
     let (mut a, mut c) = (Actions::default(), cache());
     let record = AtUri::from("at://did:plc:me/app.bsky.feed.like/1");
     c.post.viewer.like = Some(Mine::Saved(record.clone()));
-    let out = a.update(Msg::Like(uri(), Toggle::Off), &c, &Fake);
+    let out = a.update(Msg::Like(uri(), Toggle::Off), &c, &ACCEPTS);
     for e in &out.events {
         if let Event::Post(_, ch) = e {
             ch.apply(&mut c.post);
@@ -192,7 +216,7 @@ fn following_muting_and_bookmarking() {
     let did = Did::from("did:plc:a");
     let _ = run(&mut a, &mut c, Msg::Follow(did.clone(), Toggle::On));
     assert_eq!(c.actor.following, Some(Mine::Saving));
-    let _ = run(&mut a, &mut c, Msg::Mute(did, Toggle::On));
+    let _ = run(&mut a, &mut c, Msg::Mute(did, Mute::All(None)));
     assert!(c.actor.muted);
     let _ = run(&mut a, &mut c, Msg::Bookmark(uri(), Toggle::On));
     assert!(c.post.viewer.bookmarked);
@@ -251,7 +275,7 @@ fn who_can_reply_loads_saves_and_reports_the_new_rules() {
     use crate::model::ReplyRules;
     let c = cache();
     let mut editing = None;
-    let out = who::update(&mut editing, who::Msg::Open(uri()), &c, &Fake);
+    let out = who::update(&mut editing, who::Msg::Open(uri()), &c, &ACCEPTS);
     assert!(matches!(out.events[..], [who::Event::NeedMyLists]));
     assert!(
         editing
@@ -259,23 +283,23 @@ fn who_can_reply_loads_saves_and_reports_the_new_rules() {
             .is_some_and(|e| e.is_root && e.value.is_none())
     );
     // Nothing to save until the settings have loaded.
-    let _ = who::update(&mut editing, who::Msg::Save, &c, &Fake);
+    let _ = who::update(&mut editing, who::Msg::Save, &c, &ACCEPTS);
     assert!(editing.as_ref().is_some_and(|e| !e.saving));
 
     let loaded = who::Msg::Loaded(uri(), Ok(Interaction::default()));
-    let _ = who::update(&mut editing, loaded, &c, &Fake);
+    let _ = who::update(&mut editing, loaded, &c, &ACCEPTS);
     let nobody = Interaction {
         replies: Some(ReplyRules::default()),
         quotes: true,
     };
-    let _ = who::update(&mut editing, who::Msg::Changed(nobody), &c, &Fake);
-    let out = who::update(&mut editing, who::Msg::Save, &c, &Fake);
+    let _ = who::update(&mut editing, who::Msg::Changed(nobody), &c, &ACCEPTS);
+    let out = who::update(&mut editing, who::Msg::Save, &c, &ACCEPTS);
     assert_eq!(out.task.units(), 1);
     // While saving it can't be closed or changed.
-    let _ = who::update(&mut editing, who::Msg::Close, &c, &Fake);
+    let _ = who::update(&mut editing, who::Msg::Close, &c, &ACCEPTS);
     assert!(editing.as_ref().is_some_and(|e| e.saving));
 
-    let out = who::update(&mut editing, who::Msg::Saved(Ok(())), &c, &Fake);
+    let out = who::update(&mut editing, who::Msg::Saved(Ok(())), &c, &ACCEPTS);
     assert!(editing.is_none());
     assert!(matches!(
         out.events[..],

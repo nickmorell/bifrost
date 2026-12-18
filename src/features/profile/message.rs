@@ -22,8 +22,8 @@ pub enum Msg {
     Tab(String, Tab),
     /// Follow (`true`) or unfollow.
     Follow(Did, bool),
-    /// Mute (`true`) or unmute.
-    Mute(Did, bool),
+    /// The mute menu was opened (`true`) or closed.
+    MuteMenu(bool),
     /// Block (`true`) or unblock.
     Block(Did, bool),
     /// The bell's menu was opened (`true`) or closed.
@@ -65,7 +65,6 @@ pub enum Event {
     /// Show this tab instead.
     Tab(String, Tab),
     Follow(Did, bool),
-    Mute(Did, bool),
     Block(Did, bool),
     Subscribe(Did, Subscription),
     Message(Did),

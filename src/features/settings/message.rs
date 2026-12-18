@@ -29,6 +29,8 @@ pub enum Msg {
     CloseToTray(bool),
     /// "Remind me about alt text" was switched.
     AltReminder(bool),
+    /// "Hide images without alt text" was switched.
+    HideUndescribed(bool),
     /// "Data saver" was switched.
     DataSaver(bool),
     /// The Moderation row was pressed.
@@ -81,6 +83,8 @@ pub enum Event {
     /// Save whether closing the window keeps BiFrost in the tray.
     CloseToTray(bool),
     AltReminder(bool),
+    /// Save whether pictures without alt text are covered.
+    HideUndescribed(bool),
     DataSaver(bool),
     /// Open the Moderation screen.
     Moderation,

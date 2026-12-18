@@ -216,10 +216,12 @@ impl<'a, H: Host<M>, M: Clone + 'a> View<'a, H, M> {
                 ));
             }
             actions = actions
-                .push(if p.viewer.muted {
-                    ghost("Unmute", self.msg(Msg::Mute(did.clone(), false)))
-                } else {
-                    ghost("Mute", self.msg(Msg::Mute(did.clone(), true)))
+                .push({
+                    let open = self.profiles.mute_open;
+                    let word = if p.viewer.muted { "Muted" } else { "Mute" };
+                    let button = ghost(word, self.msg(Msg::MuteMenu(!open)));
+                    let choices = open.then(|| self.host.mute_menu(p));
+                    ui::popover(button, choices, self.msg(Msg::MuteMenu(false)))
                 })
                 .push(if p.viewer.blocking.is_some() {
                     ghost("Unblock", self.msg(Msg::Block(did.clone(), false)))

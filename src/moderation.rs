@@ -99,6 +99,15 @@ fn active(labels: &[Label]) -> Vec<&str> {
         .collect()
 }
 
+/// What this computer adds to your Bluesky preferences, for one post.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Local {
+    /// Show its author even though you mute a list they are on.
+    pub show_muted: bool,
+    /// It has a picture without alt text, and you hide those.
+    pub undescribed: bool,
+}
+
 pub fn decide(
     prefs: &Preferences,
     author: &Author,
@@ -106,6 +115,7 @@ pub fn decide(
     post_labels: &[Label],
     my_did: &str,
     ctx: Context,
+    local: Local,
 ) -> Decision {
     let mut d = Decision::default();
     let mine = author.did == my_did;
@@ -115,7 +125,8 @@ pub fn decide(
             d.hide = Some("Blocked account".into());
             return d;
         }
-        if author.viewer.muted && ctx != Context::Profile {
+        let shown = local.show_muted && author.viewer.muted_by_list.is_some();
+        if author.viewer.muted && !shown && ctx != Context::Profile {
             d.hide = Some("Post from an account you muted".into());
             return d;
         }
@@ -148,6 +159,9 @@ pub fn decide(
             },
             _ => {}
         }
+    }
+    if local.undescribed && !mine {
+        d.blur_media = d.blur_media.or(Some("no alt text".into()));
     }
     d
 }
@@ -230,6 +244,7 @@ mod tests {
             &[label("porn")],
             "did:me",
             Context::Feed,
+            Local::default(),
         );
         assert!(d.hide.is_some());
     }
@@ -247,6 +262,7 @@ mod tests {
             &[label("graphic-media")],
             "did:me",
             Context::Feed,
+            Local::default(),
         );
         assert!(d.hide.is_none());
         assert!(d.blur_media.is_some());
@@ -263,6 +279,7 @@ mod tests {
             &[label("!hide"), neg],
             "did:me",
             Context::Feed,
+            Local::default(),
         );
         assert!(d.is_clear());
     }
@@ -284,7 +301,8 @@ mod tests {
                 &text("Big Spoiler ahead"),
                 &[],
                 "did:me",
-                Context::Feed
+                Context::Feed,
+                Local::default()
             )
             .hide
             .is_some()
@@ -296,7 +314,8 @@ mod tests {
                 &text("unspoilered"),
                 &[],
                 "did:me",
-                Context::Feed
+                Context::Feed,
+                Local::default()
             )
             .is_clear()
         );
@@ -313,7 +332,8 @@ mod tests {
                 &text(""),
                 &[],
                 "did:me",
-                Context::Feed
+                Context::Feed,
+                Local::default()
             )
             .hide
             .is_some()
@@ -325,9 +345,46 @@ mod tests {
                 &text(""),
                 &[],
                 "did:me",
-                Context::Profile
+                Context::Profile,
+                Local::default()
             )
             .is_clear()
         );
+    }
+
+    #[test]
+    fn someone_on_a_muted_list_can_be_shown_anyway() {
+        let mut a = author("did:x");
+        a.viewer.muted = true;
+        let anyway = Local {
+            show_muted: true,
+            ..Local::default()
+        };
+        let hidden = |a: &Author| {
+            let prefs = Preferences::default();
+            let d = decide(&prefs, a, &text(""), &[], "did:me", Context::Feed, anyway);
+            d.hide.is_some()
+        };
+        assert!(hidden(&a), "muted on their own");
+        a.viewer.muted_by_list = Some(crate::model::MutedBy {
+            uri: "at://did:plc:b/app.bsky.graph.list/1".into(),
+            name: "Spoilers".into(),
+        });
+        assert!(!hidden(&a));
+    }
+
+    #[test]
+    fn pictures_without_alt_text_are_covered_except_your_own() {
+        let local = Local {
+            undescribed: true,
+            ..Local::default()
+        };
+        let prefs = Preferences::default();
+        let by = |did: &str| {
+            let (a, t) = (author(did), text(""));
+            decide(&prefs, &a, &t, &[], "did:me", Context::Feed, local)
+        };
+        assert_eq!(by("did:x").blur_media.as_deref(), Some("no alt text"));
+        assert!(by("did:me").is_clear());
     }
 }

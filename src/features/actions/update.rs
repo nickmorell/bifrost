@@ -4,6 +4,7 @@
 use super::Actions;
 use super::change::{ActorChange, PostChange};
 use super::message::{Event, Known, Made, Msg, Toggle, Undo};
+use super::mute;
 use crate::api::service::ActionsApi;
 use crate::features::Update;
 use crate::model::{AtUri, Did, Mine, StrongRef, Subscription};
@@ -95,21 +96,18 @@ impl Actions {
             }
             Msg::Follow(did, toggle) => relation(did, true, toggle, known, api),
             Msg::Block(did, toggle) => relation(did, false, toggle, known, api),
-            Msg::Mute(did, toggle) => {
-                let on = toggle.on();
-                let was = known.actor(&did).is_some_and(|v| v.muted);
-                let api = api.clone();
-                let undo = Undo::Actor(
-                    did.clone(),
-                    ActorChange::Muted(was),
-                    if on { "mute" } else { "unmute" },
-                );
-                let d = did.clone();
-                write(
-                    Update::event(Event::Actor(did, ActorChange::Muted(on))),
-                    undo,
-                    async move { api.mute(&d, on).await },
-                )
+            Msg::Mute(did, what) => mute::set(did, what, known, api),
+            Msg::Muted(muting, result) => mute::saved(muting, result),
+            Msg::EndMutes(now) => mute::end_due(now, known, api),
+            Msg::ShowDespiteList(did, toggle) => {
+                let out = Update::event(Event::ShowDespiteList(did, toggle.on()));
+                if toggle.on() {
+                    out.and(Event::Toast(
+                        "You'll see them in threads, search and quotes. Bluesky still leaves them out of your feeds while you mute the list.".into(),
+                    ))
+                } else {
+                    out
+                }
             }
             Msg::Subscribe(did, what) => {
                 let was = known
@@ -134,6 +132,7 @@ impl Actions {
                     async move { api.notify_about(&did, what).await },
                 )
             }
+            Msg::OpenList(uri) => Update::event(Event::OpenList(uri)),
             Msg::Created(made, Ok(uri)) => Update::event(match made {
                 Made::Like(post) => {
                     Event::Post(post, PostChange::Like(Some(Mine::Saved(uri)), None))

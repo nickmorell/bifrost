@@ -52,3 +52,24 @@ fn a_feed_filter_leaves_posts_out_and_loads_on_when_little_is_left() {
     );
     assert_eq!(shown(&t, &other), uris(&[repost(2)]));
 }
+
+#[test]
+fn hiding_someones_reposts_takes_them_out_of_feeds_only() {
+    let key = Key::Feed(FeedSource::List(
+        "at://did:plc:a/app.bsky.graph.list/1".into(),
+    ));
+    let profile = Key::Author("did:plc:b".into(), crate::api::AuthorFilter::Posts);
+    let mut t = Timelines::default();
+    for k in [&key, &profile] {
+        let page = Page {
+            items: vec![item(1), repost(2)],
+            cursor: None,
+        };
+        let _ = run(&mut t, Msg::Loaded(k.clone(), Load::First, Ok(page)));
+    }
+    t.drop_reposts_by("did:plc:someone");
+    assert_eq!(shown(&t, &key).len(), 2);
+    t.drop_reposts_by("did:plc:b");
+    assert_eq!(shown(&t, &key).len(), 1);
+    assert_eq!(shown(&t, &profile).len(), 2, "their own profile keeps them");
+}

@@ -785,13 +785,13 @@ impl Client {
         .await
     }
 
-    pub async fn mute(&self, did: &str) -> Result<(), ApiError> {
-        xrpc!(self, |a| a
-            .api
-            .app
-            .bsky
-            .graph
-            .mute_actor(conv(json!({ "actor": did }))?));
+    /// Mutes an account, or only what it reposts. Bluesky keeps one mute per account,
+    /// so muting again replaces what was muted before, and it has no end date: ending
+    /// one is up to the caller.
+    pub async fn mute(&self, did: &str, only_reposts: bool) -> Result<(), ApiError> {
+        xrpc!(self, |a| a.api.app.bsky.graph.mute_actor(conv(
+            json!({ "actor": did, "onlyReposts": only_reposts })
+        )?));
         Ok(())
     }
 

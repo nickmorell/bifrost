@@ -130,7 +130,14 @@ impl App {
     }
 
     pub(super) fn actor_viewer(&self, did: &str) -> Option<ActorViewer> {
-        self.profile.viewer(did).cloned()
+        let on_posts = || {
+            let authors = self.timelines.posts().map(|p| &p.author);
+            authors.into_iter().find(|a| a.did == did)
+        };
+        self.profile
+            .viewer(did)
+            .or_else(|| on_posts().map(|a| &a.viewer))
+            .cloned()
     }
 
     /// Applies `f` to the viewer state of every cached copy of the account `did`.

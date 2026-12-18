@@ -112,6 +112,7 @@ impl App {
         self.my_did = Did::from(did.as_str());
         self.open_archive();
         self.drafts.list = self.drafts.store.list(&did);
+        let mutes = self.action_update(super::actions::Msg::EndMutes(chrono::Utc::now()));
         let articles = self.articles_update(super::articles::Msg::Load);
         let update = self.updates_update(super::updates::Msg::Check);
         self.phase = Phase::Ready;
@@ -128,6 +129,7 @@ impl App {
         let following = self.load_key(TimelineKey::Feed(FeedSource::Following), false);
         Task::batch([
             seen,
+            mutes,
             articles,
             update,
             Task::perform(async move { c1.preferences().await }, |a| {

@@ -1,13 +1,19 @@
 //! People: profiles and how you relate to them.
 
-use super::{ActorStatus, AtUri, Did, Label, Mine, StrongRef, Subscribable, Subscription};
+use super::{ActorStatus, AtUri, Did, Label, Mine, MutedBy, StrongRef, Subscribable, Subscription};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ActorViewer {
+    /// You mute them, or a list they are on.
     #[serde(default)]
     pub muted: bool,
+    /// The list that mutes them, when one does.
+    pub muted_by_list: Option<MutedBy>,
+    /// You mute only what they repost.
+    #[serde(default)]
+    pub muted_only_reposts: bool,
     pub blocking: Option<Mine>,
     #[serde(default)]
     pub blocked_by: bool,

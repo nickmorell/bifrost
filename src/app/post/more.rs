@@ -10,6 +10,9 @@ use iced::Element;
 pub(super) fn menu<'a>(app: &'a App, post: &'a PostView) -> Element<'a, Message> {
     let a = &post.author;
     let mine = a.did == app.my_did;
+    if app.popups.muting && !mine {
+        return app.mute_choices(&a.did, &a.viewer);
+    }
     let root = thread_root(post).clone();
     let mut items = vec![
         ui::menu_item(
@@ -125,25 +128,15 @@ pub(super) fn menu<'a>(app: &'a App, post: &'a PostView) -> Element<'a, Message>
             )
         });
     } else {
-        items.push(if a.viewer.muted {
-            ui::menu_item(
-                Icon::VolumeOff,
-                "Unmute account",
-                Some(Message::Action(actions::Msg::Mute(
-                    a.did.clone(),
-                    Toggle::Off,
-                ))),
-            )
-        } else {
-            ui::menu_item(
-                Icon::VolumeOff,
-                "Mute account",
-                Some(Message::Action(actions::Msg::Mute(
-                    a.did.clone(),
-                    Toggle::On,
-                ))),
-            )
-        });
+        items.push(ui::menu_item(
+            Icon::VolumeOff,
+            if a.viewer.muted {
+                "Change mute…"
+            } else {
+                "Mute account…"
+            },
+            Some(Message::Popup(popups::Msg::ChooseMute)),
+        ));
         items.push(ui::menu_divider());
         items.push(if a.viewer.blocking.is_some() {
             ui::menu_item(

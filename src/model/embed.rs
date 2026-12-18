@@ -120,6 +120,17 @@ pub enum Embed {
     Other,
 }
 
+impl Embed {
+    /// Whether it has a picture nobody described.
+    pub fn lacks_alt_text(&self) -> bool {
+        match self {
+            Embed::Images { images } => images.iter().any(|i| i.alt.trim().is_empty()),
+            Embed::RecordWithMedia { media, .. } => media.lacks_alt_text(),
+            _ => false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct RecordWrapper {
     pub record: EmbeddedRecord,
@@ -196,6 +207,23 @@ impl QuotedPost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_picture_without_a_description_is_enough() {
+        let with = |alts: &[&str]| -> Embed {
+            let images: Vec<_> = alts
+                .iter()
+                .map(|a| serde_json::json!({"thumb": "t", "fullsize": "f", "alt": a}))
+                .collect();
+            serde_json::from_value(
+                serde_json::json!({"$type": "app.bsky.embed.images#view", "images": images}),
+            )
+            .unwrap()
+        };
+        assert!(with(&["a dog", " "]).lacks_alt_text());
+        assert!(!with(&["a dog", "a cat"]).lacks_alt_text());
+        assert!(!Embed::Other.lacks_alt_text());
+    }
 
     #[test]
     fn a_gallery_reads_as_pictures() {

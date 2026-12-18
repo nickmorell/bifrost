@@ -168,6 +168,7 @@ fn muted_and_blocked_rows_undo_from_the_same_row() {
             vec![
                 author("ann", json!({"muted": true})),
                 author("bob", json!({})),
+                author("cat", json!({"mutedOnlyReposts": true})),
             ],
             None,
         )),
@@ -185,11 +186,13 @@ fn muted_and_blocked_rows_undo_from_the_same_row() {
     ui.click("Unmute").unwrap();
     ui.click("Mute").unwrap();
     ui.click("bob").unwrap();
+    ui.click("Show reposts").unwrap();
     let msgs: Vec<Msg> = ui.into_messages().collect();
     assert!(matches!(
         &msgs[..],
-        [Msg::Mute(a, false), Msg::Mute(b, true), Msg::Profile(c)]
+        [Msg::Mute(a, false), Msg::Mute(b, true), Msg::Profile(c), Msg::Mute(d, false)]
             if a.as_str() == "did:plc:ann" && b.as_str() == "did:plc:bob" && c.as_str() == "did:plc:bob"
+                && d.as_str() == "did:plc:cat"
     ));
     let api = Fake;
     for m in msgs {

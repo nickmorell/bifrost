@@ -24,6 +24,7 @@ mod kept;
 mod lang;
 mod list;
 mod live;
+mod mute;
 mod notification;
 mod notify_prefs;
 mod post;
@@ -69,6 +70,7 @@ pub use live::{
     ActorStatus, LiveChat, LiveEvent, LiveNow, LiveStream, PastStream, StatusEmbed, StatusLink,
     live_service,
 };
+pub use mute::{KeptMutes, Mute, MuteFor, MutedBy, TimedMute};
 pub use notification::Notification;
 pub use notify_prefs::{NotifyKind, NotifyPref, NotifyPrefs};
 pub use post::{ByteSlice, Facet, FacetFeature, PostRecord, PostView, PostViewer};

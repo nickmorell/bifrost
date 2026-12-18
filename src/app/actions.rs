@@ -1,11 +1,12 @@
 //! The app's side of what you do to posts and accounts (`features::actions`): passing
 //! it messages, and applying each change it reports to every cached copy.
 
-use super::{App, Message, Route, TimelineKey, timeline};
+use super::{App, Message, Route, TimelineKey, lists, timeline};
 use crate::api::AuthorFilter;
 pub use crate::features::actions::{Actions, Msg};
 use crate::features::actions::{Event, Known};
-use crate::model::{ActorViewer, AtUri, Did, PostView, StrongRef};
+use crate::model::{ActorViewer, AtUri, Did, PostView, StrongRef, TimedMute};
+use chrono::{DateTime, Utc};
 use iced::Task;
 use std::collections::HashMap;
 
@@ -19,6 +20,10 @@ impl Known for App {
 
     fn actor(&self, did: &Did) -> Option<ActorViewer> {
         self.actor_viewer(did)
+    }
+
+    fn ended_mutes(&self, now: DateTime<Utc>) -> Vec<(Did, TimedMute)> {
+        self.kept_mutes().map_or_else(Vec::new, |k| k.ended(now))
     }
 
     fn pinned(&self) -> Option<StrongRef> {
@@ -35,9 +40,12 @@ impl App {
                 | Msg::Bookmark(..)
                 | Msg::Created(..)
                 | Msg::Done(..)
+                | Msg::Muted(..)
+                | Msg::EndMutes(..)
                 | Msg::AskDelete(..)
         ) {
             self.popups.menu = None;
+            self.profile.close_mute_menu();
         }
         let mut actions = std::mem::take(&mut self.actions);
         let out = actions.update(msg, &*self, &self.client);
@@ -54,6 +62,12 @@ impl App {
             Event::Post(uri, change) => self.with_post(&uri, |p| change.apply(p)),
             Event::Thread(root, change) => self.with_thread(&root, |p| change.apply(p)),
             Event::Actor(did, change) => self.with_actor(&did, |v| change.apply(v)),
+            Event::MuteEnds(did, end) => self.change_mutes(|k| k.set_end(&did, end)),
+            Event::ShowDespiteList(did, on) => self.change_mutes(|k| k.show(&did, on)),
+            Event::DropReposts(did) => self.timelines.drop_reposts_by(&did),
+            Event::OpenList(uri) => {
+                return self.handle(Message::Lists(lists::Msg::OpenList(uri)));
+            }
             Event::Remove(uri) => {
                 let removed = self.timelines.remove_post(&uri);
                 self.threads.remove_post(&uri);

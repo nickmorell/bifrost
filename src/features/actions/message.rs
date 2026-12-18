@@ -1,8 +1,10 @@
 //! What the actions are told, what they need to know, and what they report back.
 
 use super::change::{ActorChange, PostChange};
+use super::mute::Muting;
 use crate::api::ApiError;
-use crate::model::{ActorViewer, AtUri, Did, PostView, StrongRef, Subscription};
+use crate::model::{ActorViewer, AtUri, Did, Mute, PostView, StrongRef, Subscription, TimedMute};
+use chrono::{DateTime, Utc};
 
 /// Turning something on or off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +33,14 @@ pub enum Msg {
     /// Delete was confirmed.
     Delete(AtUri),
     Follow(Did, Toggle),
-    Mute(Did, Toggle),
+    Mute(Did, Mute),
+    /// A mute was saved or refused.
+    Muted(Muting, Result<(), ApiError>),
+    /// End the timed mutes that are over by now.
+    EndMutes(DateTime<Utc>),
+    /// Show someone even though you mute a list they are on.
+    ShowDespiteList(Did, Toggle),
+    OpenList(AtUri),
     Block(Did, Toggle),
     /// Get notifications about an account's posts, or [`Subscription::OFF`] for none.
     Subscribe(Did, Subscription),
@@ -66,6 +75,8 @@ pub enum Undo {
 pub trait Known {
     fn post(&self, uri: &AtUri) -> Option<PostView>;
     fn actor(&self, did: &Did) -> Option<ActorViewer>;
+    /// The timed mutes that are over.
+    fn ended_mutes(&self, now: DateTime<Utc>) -> Vec<(Did, TimedMute)>;
     /// The post pinned to your profile.
     fn pinned(&self) -> Option<StrongRef>;
 }
@@ -79,6 +90,13 @@ pub enum Event {
     Thread(AtUri, PostChange),
     /// Change every copy of an account.
     Actor(Did, ActorChange),
+    /// Remember when the mute of an account ends, or that it has no end.
+    MuteEnds(Did, Option<TimedMute>),
+    /// Remember whether to show someone who is on a list you mute.
+    ShowDespiteList(Did, bool),
+    /// Take what an account reposted out of the feeds already loaded.
+    DropReposts(Did),
+    OpenList(AtUri),
     /// Take a post out of everywhere it is shown: it is being deleted.
     Remove(AtUri),
     /// The delete went through: what was kept to put the post back can go.
