@@ -157,22 +157,32 @@ jobs:
       # list matches the key built into BiFrost. The secret is the minisign secret key
       # (made without a password, see README "Making a release"). Checking it against the
       # public key here stops a release whose updates every copy would refuse.
+      # The key is a minisign 2 key, which Ubuntu's own package (0.12) can't read, so the
+      # official build is fetched and checked. minisign 2 would name the signature
+      # `.minisig2`; BiFrost looks for `.minisig`, hence `-x`.
       - name: Sign the checksums for automatic updates
         working-directory: dist
         env:
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_VERSION: "2.0.1"
+          MINISIGN_SHA256: a6e6f0eb5affcd13b730fcd04acc0537c9260ef03eee0b510af2c35255c4273d
         run: |
           if [ -z "$MINISIGN_SECRET_KEY" ]; then
             echo "::error::The MINISIGN_SECRET_KEY secret is missing, so automatic updates would refuse this release"
             exit 1
           fi
-          sudo apt-get update
-          sudo apt-get install -y minisign
+          archive="$RUNNER_TEMP/minisign.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/jedisct1/minisign/releases/download/$MINISIGN_VERSION/minisign-$MINISIGN_VERSION-linux.tar.gz"
+          echo "$MINISIGN_SHA256  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/minisign"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/minisign"
+          minisign=$(find "$RUNNER_TEMP/minisign" -type f -path '*x86_64*' -name minisign)
           key="$RUNNER_TEMP/minisign.key"
           printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key"
-          minisign -S -s "$key" -m SHA256SUMS.txt -t "BiFrost ${GITHUB_REF_NAME}"
+          "$minisign" -S -s "$key" -m SHA256SUMS.txt -x SHA256SUMS.txt.minisig -t "BiFrost ${GITHUB_REF_NAME}"
           rm -f "$key"
-          minisign -V -p ../repo/assets/updates/minisign.pub -m SHA256SUMS.txt
+          "$minisign" -V -p ../repo/assets/updates/minisign.pub -m SHA256SUMS.txt -x SHA256SUMS.txt.minisig
 
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
@@ -211,7 +221,8 @@ jobs:
           If BiFrost already installs updates for you (Settings > About), it picks this version up on its own.
 
           `SHA256SUMS.txt` lists the checksum of every file, and `SHA256SUMS.txt.minisig` is its signature
-          (`minisign -Vm SHA256SUMS.txt -p minisign.pub`, with the key in `assets/updates`). To check a download was built by this
+          (`minisign -Vm SHA256SUMS.txt -x SHA256SUMS.txt.minisig -p minisign.pub` with minisign 2, and the key in
+          `assets/updates`). To check a download was built by this
           repository's release workflow, run `gh attestation verify <file> --repo nickmorell/bifrost`.
           NOTES
           sed -i "s/@TAG@/$GITHUB_REF_NAME/g" notes.md

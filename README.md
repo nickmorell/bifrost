@@ -196,7 +196,7 @@ The build stops if the tag and the version in `Cargo.toml` differ.
 
 Automatic updates only install a release whose `SHA256SUMS.txt` is signed with the release key. Set the key up once:
 
-1. Install [minisign](https://jedisct1.github.io/minisign/) and run `minisign -G -W -p minisign.pub -s minisign.key`
+1. Install [minisign](https://jedisct1.github.io/minisign/) 2 and run `minisign -G -W -p minisign.pub -s minisign.key`
    (`-W` leaves the key without a password, so the workflow can use it).
 2. Copy `minisign.pub` over `assets/updates/minisign.pub` and commit it. Every build has this key built in.
 3. Add the whole content of `minisign.key` as the repository secret `MINISIGN_SECRET_KEY`
