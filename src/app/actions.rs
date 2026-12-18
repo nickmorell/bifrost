@@ -84,6 +84,7 @@ impl App {
                     self.timelines.restore(removed);
                 }
             }
+            Event::Redraft(post) => return self.redraft(*post),
             Event::ShowPinned(pin) => self.show_pinned(pin),
             Event::PinSaved => {
                 self.toast = Some(

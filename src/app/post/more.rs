@@ -114,6 +114,11 @@ pub(super) fn menu<'a>(app: &'a App, post: &'a PostView) -> Element<'a, Message>
             ))),
         ));
         items.push(ui::menu_divider());
+        items.push(ui::menu_item(
+            Icon::Pencil,
+            "Delete and redraft…",
+            Some(Message::Action(actions::Msg::AskRedraft(post.uri.clone()))),
+        ));
         items.push(if app.actions.confirm_delete() == Some(&post.uri) {
             ui::danger_item(
                 Icon::Trash,

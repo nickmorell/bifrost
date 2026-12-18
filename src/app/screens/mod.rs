@@ -12,6 +12,7 @@ use crate::app::popups;
 use crate::app::{App, Message, Phase};
 use crate::components::Icon;
 use crate::components::{self as ui, icon_button};
+use crate::features::actions::redraft_dialog;
 use crate::theme::{self, gap, layout, size};
 use iced::widget::{center, column, container, mouse_area, opaque, row, space, stack, text};
 use iced::{Alignment, Element, Length, Padding};
@@ -81,6 +82,12 @@ impl App {
             layers = layers.push(modal(
                 interaction::dialog(self, e),
                 Message::Interaction(interaction::Msg::Close),
+            ));
+        }
+        if let Some(post) = self.actions.redrafting() {
+            layers = layers.push(modal(
+                redraft_dialog(post).map(Message::Action),
+                Message::Action(super::actions::Msg::CancelRedraft),
             ));
         }
         if let Some(n) = &self.chats.new_chat {
