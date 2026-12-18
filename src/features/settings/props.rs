@@ -26,6 +26,7 @@ pub struct Prefs {
     pub hide_counts: bool,
     pub reduce_motion: bool,
     pub alt_reminder: bool,
+    pub hide_undescribed: bool,
     pub data_saver: bool,
     /// Columns on Home.
     pub deck: bool,

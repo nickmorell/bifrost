@@ -11,6 +11,8 @@ pub enum Msg {
     /// Open or close a post's menu.
     ToggleMenu(AtUri, Menu),
     CloseMenu,
+    /// "Mute account" was pressed in a post's menu: it now offers what to mute.
+    ChooseMute,
     /// Put text on the clipboard, saying so.
     CopyText(String),
     /// Opens a post's text where it can be selected and copied.
@@ -26,6 +28,8 @@ pub enum Msg {
 pub(super) struct Popups {
     /// A post's menu.
     pub(super) menu: Option<(AtUri, Menu)>,
+    /// That menu offers what to mute of the post's author.
+    pub(super) muting: bool,
     /// The feed whose filter menu is open.
     pub(super) filter: Option<crate::model::FeedSource>,
     /// A post's text opened for selecting.
@@ -43,6 +47,7 @@ impl App {
             }
             Msg::ToggleMenu(uri, menu) => {
                 self.actions.cancel_delete();
+                self.popups.muting = false;
                 let open = Some((uri, menu));
                 self.popups.menu = if self.popups.menu == open { None } else { open };
                 Task::none()
@@ -50,6 +55,10 @@ impl App {
             Msg::CloseMenu => {
                 self.popups.menu = None;
                 self.actions.cancel_delete();
+                Task::none()
+            }
+            Msg::ChooseMute => {
+                self.popups.muting = true;
                 Task::none()
             }
             Msg::CopyText(text) => {

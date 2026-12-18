@@ -18,6 +18,8 @@ use iced::{Alignment, Element, Length};
 
 /// What the profile screen needs from the app around it.
 pub trait Host<M>: Pictures {
+    /// What can be muted of someone, as a menu.
+    fn mute_menu<'a>(&self, p: &'a Profile) -> Element<'a, M>;
     /// The posts of `actor` that a timeline tab picks (see [`Tab::filter`]).
     fn posts<'a>(&'a self, actor: &str, tab: Tab) -> Element<'a, M>;
     /// The starter packs `actor` made, or `empty` when there are none.

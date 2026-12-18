@@ -70,6 +70,8 @@ Website: [nickmorell.github.io/bifrost](https://nickmorell.github.io/bifrost/).
 - Bookmarks and private collections kept on your computer
 - Moderation: Bluesky's content labels, muted words, muted and blocked accounts, moderation lists, and a
   warning before opening links whose text points somewhere else
+- Mute someone for an hour, a day or a week, hide only their reposts, show one person a muted list would hide,
+  or cover images without alt text
 - Translation through MyMemory, DeepL, LibreTranslate or your browser
 - Privacy settings: keep your posts out of Discover, hide them from logged-out viewers, and set default reply
   and quote rules

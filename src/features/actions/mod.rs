@@ -9,6 +9,7 @@
 
 mod change;
 mod message;
+mod mute;
 mod update;
 pub mod who;
 
@@ -17,6 +18,7 @@ mod tests;
 
 pub use change::{ActorChange, PostChange};
 pub use message::{Event, Known, Msg, Toggle};
+pub use mute::mute_menu;
 
 use crate::model::AtUri;
 

@@ -71,6 +71,11 @@ impl App {
                     self.save_settings();
                     Task::none()
                 }
+                Event::HideUndescribed(on) => {
+                    self.settings.hide_undescribed = on;
+                    self.save_settings();
+                    Task::none()
+                }
                 Event::DataSaver(on) => {
                     self.settings.data_saver = on;
                     self.images.set_lazy(on);
@@ -170,6 +175,7 @@ impl App {
             hide_counts: self.settings.hide_counts,
             reduce_motion: self.settings.reduce_motion,
             alt_reminder: self.settings.alt_reminder,
+            hide_undescribed: self.settings.hide_undescribed,
             data_saver: self.settings.data_saver,
             deck: self.settings.deck,
             post_lang: self.post_lang(),

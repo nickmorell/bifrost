@@ -246,6 +246,9 @@ impl Pictures for Plain {
 }
 
 impl Host<Msg> for Plain {
+    fn mute_menu<'a>(&self, p: &'a Profile) -> Element<'a, Msg> {
+        text(format!("what to mute of {}", p.handle)).into()
+    }
     fn posts<'a>(&'a self, actor: &str, tab: Tab) -> Element<'a, Msg> {
         text(format!("posts of {actor} on {tab:?}")).into()
     }
@@ -316,6 +319,25 @@ fn your_own_profile_can_be_edited_and_shows_likes() {
         &ui.into_messages().collect::<Vec<_>>()[..],
         [Msg::Edit]
     ));
+}
+
+#[test]
+fn mute_opens_a_menu_that_closes_again() {
+    let mut p = Profiles::default();
+    loaded(&mut p, ANN, profile(ANN, json!({})));
+    let mut ui = simulator(screen(&p, ANN, Tab::Posts));
+    ui.click("Mute").unwrap();
+    let open = ui.into_messages().next().unwrap();
+    assert!(matches!(open, Msg::MuteMenu(true)));
+    let _ = run(&mut p, open);
+    let shown = |p: &Profiles| {
+        simulator(screen(p, ANN, Tab::Posts))
+            .find("what to mute of ann.test")
+            .is_ok()
+    };
+    assert!(shown(&p));
+    p.close_mute_menu();
+    assert!(!shown(&p));
 }
 
 #[test]

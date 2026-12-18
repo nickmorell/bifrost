@@ -2,7 +2,7 @@
 
 use super::key::Key;
 use crate::components::Heights;
-use crate::model::{FeedItem, FeedReplyContext, MaybePost, PostView};
+use crate::model::{FeedItem, FeedReason, FeedReplyContext, MaybePost, PostView};
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -105,6 +105,18 @@ impl Timelines {
     pub fn filter(&mut self, key: &Key, keep: impl FnMut(&FeedItem) -> bool) {
         if let Some(tl) = self.by_key.get_mut(key) {
             tl.items.retain(keep);
+        }
+    }
+
+    /// Takes what `did` reposted out of the feeds and lists loaded.
+    pub fn drop_reposts_by(&mut self, did: &str) {
+        let keep =
+            |i: &FeedItem| !matches!(&i.reason, Some(FeedReason::Repost { by }) if by.did == did);
+        for (key, tl) in &mut self.by_key {
+            if matches!(key, Key::Feed(_)) {
+                tl.items.retain(keep);
+                tl.pending.retain(keep);
+            }
         }
     }
 

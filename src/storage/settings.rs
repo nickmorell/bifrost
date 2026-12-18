@@ -1,7 +1,7 @@
 //! Local app settings, stored as JSON next to the account index.
 
 use super::later::Later;
-use crate::model::{DeckColumn, DeckWidth, Did};
+use crate::model::{DeckColumn, DeckWidth, Did, KeptMutes};
 use crate::platform::paths;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -71,6 +71,12 @@ pub struct Settings {
     /// Posting with an image that has no alt text asks first.
     #[serde(default = "yes")]
     pub alt_reminder: bool,
+    /// Pictures without alt text are covered until you ask to see them.
+    #[serde(default)]
+    pub hide_undescribed: bool,
+    /// When timed mutes end and who is shown despite a muted list, by account.
+    #[serde(default)]
+    pub mutes: BTreeMap<Did, KeptMutes>,
     /// Uses less data: pictures load only once drawn, GIFs stay still and link
     /// cards come without pictures.
     #[serde(default)]
@@ -148,6 +154,8 @@ impl Default for Settings {
             close_to_tray: true,
             feed_filters: BTreeMap::new(),
             alt_reminder: true,
+            hide_undescribed: false,
+            mutes: BTreeMap::new(),
             data_saver: false,
             check_updates: false,
             install_updates: false,
@@ -206,6 +214,7 @@ impl Settings {
     /// Drops what belongs to one account, when it logs out.
     pub fn forget_account(&mut self, did: &str) {
         self.deck_columns.remove(did);
+        self.mutes.remove(did);
         // Not kept per account, so they may be this account's.
         self.recent_searches.clear();
         self.recent_tags.clear();

@@ -129,6 +129,12 @@ pub(super) fn accessibility<M: Clone + 'static>(
             move |on| lift(Msg::ReduceMotion(on)),
         ),
         switch_row(
+            "Hide images without alt text",
+            "Pictures nobody described are covered, with a Show button. Your own always show.",
+            p.hide_undescribed,
+            move |on| lift(Msg::HideUndescribed(on)),
+        ),
+        switch_row(
             "Data saver",
             "Uses less data on slow or metered connections: pictures load only when they come into view, GIFs stay still and link cards come without pictures.",
             p.data_saver,

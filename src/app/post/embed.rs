@@ -201,6 +201,7 @@ pub(in crate::app) fn quoted_post<'a>(
         &q.labels,
         &app.my_did,
         Context::Feed,
+        app.local_rules(&q.author.did, &q.embeds),
     );
     if let Some(reason) = decision.hide.as_ref().filter(|_| !revealed) {
         return pc::hidden_quote(reason, Message::Popup(popups::Msg::Reveal(q.uri.clone())));

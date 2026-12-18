@@ -21,6 +21,7 @@ impl Screen {
             Msg::MessageText(on) => Update::event(Event::MessageText(on)),
             Msg::CloseToTray(on) => Update::event(Event::CloseToTray(on)),
             Msg::AltReminder(on) => Update::event(Event::AltReminder(on)),
+            Msg::HideUndescribed(on) => Update::event(Event::HideUndescribed(on)),
             Msg::DataSaver(on) => Update::event(Event::DataSaver(on)),
             Msg::Moderation => Update::event(Event::Moderation),
             Msg::CheckUpdates(on) => Update::event(Event::CheckUpdates(on)),

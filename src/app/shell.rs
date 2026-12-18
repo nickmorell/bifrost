@@ -144,6 +144,7 @@ impl App {
             &post.labels,
             &self.my_did,
             ctx,
+            self.local_rules(&post.author.did, post.embed.as_slice()),
         )
     }
 }

@@ -2,6 +2,7 @@
 //! playing video. GIFs and loading placeholders animate on their own.
 
 use super::{App, Message, Phase, Route, chat, music, nav, pictures, video, window};
+use crate::model::KeptMutes;
 use crate::{storage, theme};
 use iced::Subscription;
 use iced::futures::{Stream, stream};
@@ -51,6 +52,12 @@ impl App {
             UNREAD_POLL
         };
         subs.push(iced::time::every(unread).map(|_| Message::UnreadTick));
+        if self.kept_mutes().is_some_and(KeptMutes::any_timed) {
+            subs.push(
+                iced::time::every(MUTES_POLL)
+                    .map(|_| Message::Action(super::actions::Msg::EndMutes(chrono::Utc::now()))),
+            );
+        }
         if self.has_scheduled() {
             subs.push(
                 iced::time::every(SCHEDULED_POLL)
@@ -133,6 +140,9 @@ const BACKGROUND_POLL: Duration = Duration::from_mins(5);
 
 /// How often the unread notification count is checked.
 const UNREAD_POLL: Duration = Duration::from_secs(30);
+
+/// How often timed mutes are checked, while any is waiting to end.
+const MUTES_POLL: Duration = Duration::from_mins(1);
 
 /// How often scheduled drafts are checked, while any is waiting.
 const SCHEDULED_POLL: Duration = Duration::from_secs(30);

@@ -18,6 +18,8 @@ pub struct Profiles {
     pub(super) lists: Loaded<Vec<ListInfo>>,
     /// The "Edit profile" dialog, while it is open.
     pub(super) editor: Option<Editor>,
+    /// The mute menu is open.
+    pub(super) mute_open: bool,
     /// The "Go live" form, while it is open.
     pub(super) go_live: Option<Form>,
     /// Ending your live status, waiting for Bluesky.
@@ -40,6 +42,11 @@ impl Profiles {
     /// The "Edit profile" dialog, while it is open.
     pub fn editor(&self) -> Option<&Editor> {
         self.editor.as_ref()
+    }
+
+    /// Closes the mute menu, once something in it was picked.
+    pub fn close_mute_menu(&mut self) {
+        self.mute_open = false;
     }
 
     /// Forgets a profile that failed to load, so opening it tries again.

@@ -42,7 +42,11 @@ pub enum ActorChange {
     Subscribed(Subscription),
     Following(Option<Mine>),
     Blocking(Option<Mine>),
-    Muted(bool),
+    /// You mute everything (`all`), only what they repost, or nothing.
+    Muted {
+        all: bool,
+        reposts: bool,
+    },
 }
 
 impl ActorChange {
@@ -51,7 +55,10 @@ impl ActorChange {
             ActorChange::Subscribed(what) => v.activity_subscription = Some(*what),
             ActorChange::Following(mine) => v.following.clone_from(mine),
             ActorChange::Blocking(mine) => v.blocking.clone_from(mine),
-            ActorChange::Muted(on) => v.muted = *on,
+            ActorChange::Muted { all, reposts } => {
+                v.muted = *all;
+                v.muted_only_reposts = *reposts;
+            }
         }
     }
 }

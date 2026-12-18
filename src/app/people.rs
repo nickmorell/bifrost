@@ -5,7 +5,7 @@ use super::{App, Message, Toggle, account, actions, nav};
 use crate::features::people::{Event, View};
 
 pub use crate::features::people::{Msg, People};
-use crate::model::{Author, PeopleKind};
+use crate::model::{Author, Mute, PeopleKind};
 use iced::{Element, Task};
 
 impl App {
@@ -20,7 +20,8 @@ impl App {
                     self.handle(Message::Nav(nav::Msg::OpenProfile(did.to_string())))
                 }
                 Event::Mute(did, on) => {
-                    self.handle(Message::Action(actions::Msg::Mute(did, toggle(on))))
+                    let what = if on { Mute::All(None) } else { Mute::Off };
+                    self.handle(Message::Action(actions::Msg::Mute(did, what)))
                 }
                 Event::Block(did, on) => {
                     self.handle(Message::Action(actions::Msg::Block(did, toggle(on))))

@@ -36,6 +36,8 @@ impl<'a, P: Pictures> View<'a, P> {
             let action = match kind {
                 PeopleKind::Muted => Some(if a.viewer.muted {
                     ghost("Unmute", Msg::Mute(a.did.clone(), false))
+                } else if a.viewer.muted_only_reposts {
+                    ghost("Show reposts", Msg::Mute(a.did.clone(), false))
                 } else {
                     ghost("Mute", Msg::Mute(a.did.clone(), true))
                 }),

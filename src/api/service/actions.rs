@@ -1,7 +1,7 @@
 //! The writes behind what you do to posts and accounts.
 
 use crate::api::{ApiError, Client};
-use crate::model::{AtUri, Interaction, StrongRef, Subscription};
+use crate::model::{AtUri, Interaction, Mute, StrongRef, Subscription};
 
 /// Likes, reposts, bookmarks, deleting, pinning, muting threads, following, muting,
 /// blocking and being notified about posts. Each call returns a future that can move to
@@ -23,8 +23,9 @@ pub trait ActionsApi: Clone + Send + Sync + 'static {
     fn pin(&self, post: Option<StrongRef>) -> impl Future<Output = Result<(), ApiError>> + Send;
     fn follow(&self, did: &str) -> impl Future<Output = Result<AtUri, ApiError>> + Send;
     fn block(&self, did: &str) -> impl Future<Output = Result<AtUri, ApiError>> + Send;
-    /// Mutes (`true`) or unmutes an account.
-    fn mute(&self, did: &str, mute: bool) -> impl Future<Output = Result<(), ApiError>> + Send;
+    /// Mutes an account or its reposts, in place of what was muted before, or unmutes
+    /// it. How long a mute lasts is not Bluesky's to keep.
+    fn mute(&self, did: &str, what: Mute) -> impl Future<Output = Result<(), ApiError>> + Send;
     /// Chooses which of an account's posts you are notified about.
     fn notify_about(
         &self,
@@ -78,11 +79,11 @@ impl ActionsApi for Client {
     fn block(&self, did: &str) -> impl Future<Output = Result<AtUri, ApiError>> + Send {
         Client::block(self, did)
     }
-    async fn mute(&self, did: &str, mute: bool) -> Result<(), ApiError> {
-        if mute {
-            Client::mute(self, did).await
-        } else {
-            Client::unmute(self, did).await
+    async fn mute(&self, did: &str, what: Mute) -> Result<(), ApiError> {
+        match what {
+            Mute::Off => Client::unmute(self, did).await,
+            Mute::Reposts => Client::mute(self, did, true).await,
+            Mute::All(_) => Client::mute(self, did, false).await,
         }
     }
     fn notify_about(

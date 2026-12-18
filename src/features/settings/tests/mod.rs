@@ -40,6 +40,7 @@ fn prefs() -> Prefs {
         hide_counts: false,
         reduce_motion: true,
         alt_reminder: true,
+        hide_undescribed: false,
         data_saver: false,
         deck: false,
         post_lang: "en".into(),
@@ -191,6 +192,10 @@ fn preferences_are_handed_to_the_shell_to_save() {
     assert_eq!(
         s.update(Msg::AltReminder(false)).events,
         [Event::AltReminder(false)]
+    );
+    assert_eq!(
+        s.update(Msg::HideUndescribed(true)).events,
+        [Event::HideUndescribed(true)]
     );
     assert_eq!(
         s.update(Msg::DataSaver(true)).events,

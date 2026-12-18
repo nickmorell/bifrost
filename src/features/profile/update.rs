@@ -25,6 +25,7 @@ impl Profiles {
         match msg {
             Msg::Open(actor, tab) => {
                 self.bell_open = false;
+                self.mute_open = false;
                 let profile = if self.by_actor.contains_key(&actor) {
                     Task::none()
                 } else {
@@ -82,7 +83,10 @@ impl Profiles {
 
             Msg::Tab(actor, tab) => Update::event(Event::Tab(actor, tab)),
             Msg::Follow(did, on) => Update::event(Event::Follow(did, on)),
-            Msg::Mute(did, on) => Update::event(Event::Mute(did, on)),
+            Msg::MuteMenu(open) => {
+                self.mute_open = open;
+                Update::none()
+            }
             Msg::Block(did, on) => Update::event(Event::Block(did, on)),
             Msg::Bell(open) => {
                 self.bell_open = open;

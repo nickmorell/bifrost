@@ -6,7 +6,7 @@ use super::{App, Message, Route, Toggle, actions, chat, lists, nav};
 use crate::api::ReportSubject;
 use crate::features::profile::{Ctx, Event, Host, Msg, Tab, View};
 use crate::media::files::Local;
-use crate::model::ListInfo;
+use crate::model::{ListInfo, Profile};
 use crate::moderation::Context;
 use iced::{Element, Task};
 
@@ -34,9 +34,6 @@ impl App {
                 }
                 Event::Follow(did, on) => {
                     self.handle(Message::Action(actions::Msg::Follow(did, toggle(on))))
-                }
-                Event::Mute(did, on) => {
-                    self.handle(Message::Action(actions::Msg::Mute(did, toggle(on))))
                 }
                 Event::Block(did, on) => {
                     self.handle(Message::Action(actions::Msg::Block(did, toggle(on))))
@@ -113,6 +110,10 @@ impl App {
 }
 
 impl Host<Message> for App {
+    fn mute_menu<'a>(&self, p: &'a Profile) -> Element<'a, Message> {
+        self.mute_choices(&p.did, &p.viewer)
+    }
+
     fn posts<'a>(&'a self, actor: &str, tab: Tab) -> Element<'a, Message> {
         let key = tab
             .filter()

@@ -32,6 +32,7 @@ mod media;
 mod message;
 mod moderation;
 mod music;
+mod mutes;
 mod nav;
 mod notifications;
 mod notify_prefs;
