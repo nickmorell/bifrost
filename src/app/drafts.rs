@@ -6,7 +6,8 @@ use super::{App, Message};
 use crate::features::drafts::{self, Event, Opening, Sending, View};
 
 pub use crate::features::drafts::Msg;
-use crate::storage::drafts::{Draft, DraftStore};
+use crate::model::Redraft;
+use crate::storage::drafts::{Draft, DraftStore, NewDraft};
 use iced::{Element, Task};
 
 /// Drafts kept on this computer, and this account's, newest first.
@@ -50,6 +51,7 @@ impl App {
                     );
                     // Opening takes it out of Drafts; leaving the composer saves it again.
                     self.forget_draft(draft.id);
+                    tasks.push(self.composer_update(composer::Msg::Opened));
                 }
                 Event::Delete(id) => self.forget_draft(id),
                 Event::Failed(e) => tasks.push(self.action_failed("open the draft", e)),
@@ -105,6 +107,33 @@ impl App {
                 // Never lose the post: keep the composer open and say why.
                 self.composer = Some(c);
                 self.toast = Some(format!("Couldn't save the draft: {e}"));
+            }
+        }
+    }
+
+    /// Opens what is kept of a deleted post in the composer. It goes through Drafts, so
+    /// the text is safe there if the post it replied to or quoted can't be fetched, or
+    /// if another account was switched to meanwhile.
+    pub(super) fn redraft(&mut self, post: Redraft) -> Task<Message> {
+        let text = post.text.clone();
+        let new = NewDraft {
+            text: post.text,
+            reply_to: post.reply_to,
+            quote: post.quote,
+            lang: post.lang,
+            ..NewDraft::default()
+        };
+        match self.drafts.store.save(&post.account, new) {
+            Ok(draft) => {
+                self.drafts.list = self.drafts.store.list(&self.my_did);
+                self.drafts_update(Msg::Open(draft.id))
+            }
+            Err(e) => {
+                // Never lose the text: open it as a new post instead.
+                self.stash_composer();
+                self.composer = Some(self.new_composer(Composer::default().with_text(&text)));
+                self.toast = Some(format!("Couldn't save the draft: {e}"));
+                Task::none()
             }
         }
     }

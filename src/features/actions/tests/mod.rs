@@ -1,6 +1,7 @@
 //! Actions: each change shows at once, is saved, and is put back if refused.
 
 mod mute;
+mod redraft;
 
 use super::*;
 use crate::api::ApiError;

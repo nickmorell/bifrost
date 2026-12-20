@@ -8,6 +8,8 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
 pub enum Msg {
+    /// A post kept in Drafts was opened: fetch the card for its link.
+    Opened,
     Edit(Action),
     Suggestions(String, Result<Vec<Author>, ApiError>),
     PickMention(String),
