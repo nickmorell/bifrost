@@ -4,7 +4,7 @@ use super::later::Later;
 use crate::model::{DeckColumn, DeckWidth, Did, KeptMutes};
 use crate::platform::paths;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -95,6 +95,9 @@ pub struct Settings {
     /// system's default.
     #[serde(default)]
     pub sound_output: Option<String>,
+    /// Accounts already shown Find your people when they first signed in here.
+    #[serde(default)]
+    pub offered_people: BTreeSet<Did>,
 }
 
 /// Dark or light colours, or whichever the system uses.
@@ -161,6 +164,7 @@ impl Default for Settings {
             install_updates: false,
             update_question_seen: false,
             sound_output: None,
+            offered_people: BTreeSet::new(),
         }
     }
 }
@@ -215,6 +219,7 @@ impl Settings {
     pub fn forget_account(&mut self, did: &str) {
         self.deck_columns.remove(did);
         self.mutes.remove(did);
+        self.offered_people.remove(did);
         // Not kept per account, so they may be this account's.
         self.recent_searches.clear();
         self.recent_tags.clear();

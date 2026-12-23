@@ -46,7 +46,7 @@ impl App {
                     // Only the avatar shows straight away; the banner loads with the profile.
                     let task = self.request_images(me.avatar.clone());
                     self.me = Some(me);
-                    task
+                    Task::batch([task, self.offer_find_people()])
                 }
                 Err(e) => self.handle_error(e),
             },
@@ -164,6 +164,7 @@ impl App {
         self.feeds.forget();
         self.notifications = notifications::Notifications::default();
         self.notify_prefs = super::notify_prefs::NotifyPrefs::default();
+        self.find_people = super::find_people::Finder::default();
         self.alerts = crate::features::alerts::Alerts::default();
         self.search = search::Search::default();
         self.revealed.clear();

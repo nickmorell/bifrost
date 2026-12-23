@@ -232,7 +232,7 @@ impl App {
             Route::Collections | Route::Offline => Task::none(),
             Route::Stats => self.stats_enter(),
             Route::Article(a) => self.articles_update(super::articles::Msg::Open(a)),
-            Route::Search | Route::Drafts | Route::Moderation => Task::none(),
+            Route::Search | Route::Drafts | Route::Moderation | Route::FindPeople => Task::none(),
         }
     }
 
@@ -285,7 +285,7 @@ impl App {
             Route::Collections | Route::Offline => Task::none(),
             Route::Stats => self.stats_enter(),
             Route::Article(a) => self.articles_update(super::articles::Msg::Open(a)),
-            Route::Settings | Route::Moderation => Task::none(),
+            Route::Settings | Route::Moderation | Route::FindPeople => Task::none(),
         }
     }
 

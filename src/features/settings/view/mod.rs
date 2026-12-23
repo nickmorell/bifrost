@@ -78,6 +78,7 @@ impl<'a, H: Host<M>, M: Clone + 'static> View<'a, H, M> {
             col = parts::integrations(section(col, "Integrations"), p, lift);
         }
         col = section(col, "Accounts")
+            .push(ui::card(parts::find_people(lift)).padding(gap::XS))
             .push(self.host.accounts())
             .push(parts::remove_all(self.screen.confirming(), lift));
         col = section(col, "About").push(ui::card(about::card(p, lift)).padding(gap::L));

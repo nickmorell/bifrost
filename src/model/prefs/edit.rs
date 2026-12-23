@@ -1,8 +1,8 @@
 //! Changing preferences without losing what other apps stored.
 
 use super::{
-    ADULT, FeedSource, LABEL, LabelVisibility, MUTED_WORDS, POST_INTERACTION, SAVED_FEEDS,
-    VERIFICATION,
+    ADULT, FeedSource, INTERESTS, LABEL, LabelVisibility, MUTED_WORDS, POST_INTERACTION,
+    SAVED_FEEDS, VERIFICATION,
 };
 use crate::model::{Interaction, tid};
 use serde_json::Value;
@@ -25,6 +25,8 @@ pub enum PrefEdit {
     PostInteraction(Interaction),
     /// Hide (`true`) or show the blue verification checks.
     HideVerificationBadges(bool),
+    /// The topics you care about, replacing the ones saved before.
+    Interests(Vec<String>),
 }
 
 impl PrefEdit {
@@ -58,6 +60,9 @@ impl PrefEdit {
             }
             PrefEdit::HideVerificationBadges(hide) => {
                 find(prefs, VERIFICATION, serde_json::json!({}))["hideBadges"] = Value::from(*hide);
+            }
+            PrefEdit::Interests(tags) => {
+                find(prefs, INTERESTS, serde_json::json!({}))["tags"] = Value::from(tags.clone());
             }
             PrefEdit::Label(label, vis) => {
                 let existing = prefs.iter_mut().find(|p| {

@@ -155,14 +155,37 @@ pub(super) fn moderation<M: Clone + 'static>(
         1 => "1 muted word".to_string(),
         n => format!("{n} muted words"),
     };
+    open_row(
+        Icon::Shield,
+        "Moderation",
+        format!("Content filters, {words}, muted and blocked accounts."),
+        lift(Msg::Moderation),
+    )
+}
+
+/// The row that opens Find your people.
+pub(super) fn find_people<M: Clone + 'static>(lift: fn(Msg) -> M) -> Element<'static, M> {
+    open_row(
+        Icon::Users,
+        "Find your people",
+        "Pick topics you care about and see starter packs to follow.".into(),
+        lift(Msg::FindPeople),
+    )
+}
+
+/// A row that opens another screen.
+fn open_row<M: Clone + 'static>(
+    i: Icon,
+    title: &'static str,
+    about: String,
+    open: M,
+) -> Element<'static, M> {
     button(
         row![
-            icon(Icon::Shield, icon_size::L, Tone::Muted),
+            icon(i, icon_size::L, Tone::Muted),
             column![
-                text("Moderation").size(size::BODY).font(theme::MEDIUM),
-                ui::muted(format!(
-                    "Content filters, {words}, muted and blocked accounts."
-                )),
+                text(title).size(size::BODY).font(theme::MEDIUM),
+                ui::muted(about),
             ]
             .spacing(gap::XS)
             .width(Length::Fill),
@@ -174,7 +197,7 @@ pub(super) fn moderation<M: Clone + 'static>(
     .width(Length::Fill)
     .padding([gap::M, gap::M])
     .style(theme::row_button)
-    .on_press(lift(Msg::Moderation))
+    .on_press(open)
     .into()
 }
 
