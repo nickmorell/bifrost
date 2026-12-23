@@ -72,7 +72,7 @@ pub use live::{
 };
 pub use mute::{KeptMutes, Mute, MuteFor, MutedBy, TimedMute};
 pub use notification::Notification;
-pub use notify_prefs::{NotifyKind, NotifyPref, NotifyPrefs};
+pub use notify_prefs::{NotifyKind, NotifyPref, NotifyPrefs, Quiet};
 pub use post::{ByteSlice, Facet, FacetFeature, PostRecord, PostView, PostViewer};
 pub use prefs::{
     FeedSource, FollowingPrefs, LabelVisibility, MutedWord, PrefEdit, Preferences, SavedFeed,

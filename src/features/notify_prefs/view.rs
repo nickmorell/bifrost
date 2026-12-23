@@ -1,10 +1,10 @@
-//! The card: one row for each kind, with what is on.
+//! The card: Quiet mode, then one row for each kind, with what is on.
 
 use super::{Msg, NotifyPrefs};
 use crate::components::{self as ui, pill, status};
 use crate::model::{NotifyKind, NotifyPref};
 use crate::theme::{self, gap, size};
-use iced::widget::{Column, Row, row, text};
+use iced::widget::{Column, Row, column, row, text, toggler};
 use iced::{Alignment, Element, Length};
 
 fn name(kind: NotifyKind) -> &'static str {
@@ -23,7 +23,8 @@ fn name(kind: NotifyKind) -> &'static str {
 }
 
 impl NotifyPrefs {
-    pub fn view(&self) -> Element<'_, Msg> {
+    /// `quiet` is whether Quiet mode is on.
+    pub fn view(&self, quiet: bool) -> Element<'_, Msg> {
         let now = match &self.now {
             None => return status("Loading…"),
             Some(Err(e)) => {
@@ -38,7 +39,7 @@ impl NotifyPrefs {
             }
             Some(Ok(now)) => now,
         };
-        let mut col = Column::new().spacing(gap::M).push(ui::muted(
+        let mut col = Column::new().spacing(gap::M).push(quiet_switch(quiet)).push(ui::muted(
             "Saved to your Bluesky account, so the official app follows them too. List is the Notifications screen, which the notices from your system come from. Phone is push notifications from the official app.",
         ));
         for kind in NotifyKind::ALL {
@@ -48,6 +49,27 @@ impl NotifyPrefs {
         }
         col.into()
     }
+}
+
+/// The Quiet mode switch, with what it does.
+fn quiet_switch<'a>(on: bool) -> Element<'a, Msg> {
+    row![
+        column![
+            text("Quiet mode").size(size::BODY).font(theme::MEDIUM),
+            ui::muted(
+                "For when a post gets too much attention: replies, mentions, quotes, likes and reposts only notify you from people you follow, and like and repost counts are hidden. Turning it off puts your settings back as they were.",
+            ),
+        ]
+        .spacing(gap::XS)
+        .width(Length::Fill),
+        toggler(on)
+            .size(size::TOGGLE)
+            .style(theme::switch)
+            .on_toggle(Msg::Quiet),
+    ]
+    .spacing(gap::L)
+    .align_y(Alignment::Center)
+    .into()
 }
 
 /// One kind's name and a pill for each thing that can be on.

@@ -1,12 +1,12 @@
 //! Muting accounts: for good, for a while or only their reposts, ending timed mutes,
-//! and the menu that offers it all.
+//! and the menu that offers it all. Also muting one of your threads for a day.
 
-use super::change::ActorChange;
+use super::change::{ActorChange, PostChange};
 use super::message::{Event, Known, Msg, Toggle};
 use crate::api::service::ActionsApi;
 use crate::components::{self as ui, Icon, check_item, menu, menu_divider, menu_item};
 use crate::features::Update;
-use crate::model::{ActorViewer, Did, KeptMutes, Mute, MuteFor, TimedMute};
+use crate::model::{ActorViewer, AtUri, Did, KeptMutes, Mute, MuteFor, TimedMute};
 use crate::theme::gap;
 use chrono::{DateTime, Utc};
 use iced::widget::container;
@@ -50,9 +50,17 @@ pub(super) fn set(did: Did, what: Mute, known: &impl Known, api: &impl ActionsAp
     save(saving, api)
 }
 
-/// Ends the timed mutes that are over.
+/// Ends the timed mutes of accounts and threads that are over.
 pub(super) fn end_due(now: DateTime<Utc>, known: &impl Known, api: &impl ActionsApi) -> Out {
     let mut out = Update::none();
+    for root in known.ended_threads(now) {
+        let api = api.clone();
+        let r = root.clone();
+        out = out.then(Update::task(Task::perform(
+            async move { api.mute_thread(&r, false).await },
+            move |result| Msg::ThreadUnquieted(root.clone(), result),
+        )));
+    }
     for (did, t) in known.ended_mutes(now) {
         let ended = Muting {
             did,
@@ -110,6 +118,41 @@ pub(super) fn saved(m: Muting, result: Result<(), crate::api::ApiError>) -> Out 
             length.label()
         ))),
         _ => out,
+    }
+}
+
+/// Mutes the thread starting at `root` for a day: shown at once, and its end
+/// remembered once Bluesky has it.
+pub(super) fn quiet_thread(root: AtUri, api: &impl ActionsApi) -> Out {
+    let until = Utc::now() + chrono::Duration::days(1);
+    let (api, r) = (api.clone(), root.clone());
+    let task = Task::perform(async move { api.mute_thread(&r, true).await }, {
+        let root = root.clone();
+        move |result| Msg::ThreadQuieted(root.clone(), until, result)
+    });
+    Update::task(task).and(Event::Thread(root, PostChange::ThreadMuted(true)))
+}
+
+pub(super) fn thread_quieted(
+    root: AtUri,
+    until: DateTime<Utc>,
+    result: Result<(), crate::api::ApiError>,
+) -> Out {
+    match result {
+        Ok(()) => Update::event(Event::ThreadMuteEnds(root, Some(until))).and(Event::Toast(
+            "Replies to this thread won't notify you for a day. BiFrost turns them back on when the time is up, or the next time it opens.".into(),
+        )),
+        Err(e) => Update::event(Event::Thread(root, PostChange::ThreadMuted(false)))
+            .and(Event::Failed("quiet the replies", e)),
+    }
+}
+
+/// A thread's day is over. Failing to unmute it is tried again, not reported.
+pub(super) fn thread_unquieted(root: AtUri, result: Result<(), crate::api::ApiError>) -> Out {
+    match result {
+        Ok(()) => Update::event(Event::ThreadMuteEnds(root.clone(), None))
+            .and(Event::Thread(root, PostChange::ThreadMuted(false))),
+        Err(_) => Update::none(),
     }
 }
 

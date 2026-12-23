@@ -1,7 +1,7 @@
 //! Local app settings, stored as JSON next to the account index.
 
 use super::later::Later;
-use crate::model::{DeckColumn, DeckWidth, Did, KeptMutes};
+use crate::model::{DeckColumn, DeckWidth, Did, KeptMutes, Quiet};
 use crate::platform::paths;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -77,6 +77,10 @@ pub struct Settings {
     /// When timed mutes end and who is shown despite a muted list, by account.
     #[serde(default)]
     pub mutes: BTreeMap<Did, KeptMutes>,
+    /// The accounts in Quiet mode, each with the notification settings to put back. It
+    /// stays after logging out, so signing in again can still turn it off.
+    #[serde(default)]
+    pub quiet: BTreeMap<Did, Quiet>,
     /// Uses less data: pictures load only once drawn, GIFs stay still and link
     /// cards come without pictures.
     #[serde(default)]
@@ -156,6 +160,7 @@ impl Default for Settings {
             alt_reminder: true,
             hide_undescribed: false,
             mutes: BTreeMap::new(),
+            quiet: BTreeMap::new(),
             data_saver: false,
             check_updates: false,
             install_updates: false,
