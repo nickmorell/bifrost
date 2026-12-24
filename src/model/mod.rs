@@ -30,6 +30,7 @@ mod notify_prefs;
 mod post;
 mod prefs;
 mod privacy;
+mod redraft;
 mod subscription;
 mod support;
 mod translation;
@@ -78,5 +79,6 @@ pub use prefs::{
     FeedSource, FollowingPrefs, LabelVisibility, MutedWord, PrefEdit, Preferences, SavedFeed,
 };
 pub use privacy::{DECLARATION as VISIBILITY_DECLARATION, Privacy, set_logged_out};
+pub use redraft::Redraft;
 pub use subscription::{Subscribable, Subscription};
 pub use translation::{TranslateService, Translation, base_lang, browser_url};

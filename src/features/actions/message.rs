@@ -3,7 +3,9 @@
 use super::change::{ActorChange, PostChange};
 use super::mute::Muting;
 use crate::api::ApiError;
-use crate::model::{ActorViewer, AtUri, Did, Mute, PostView, StrongRef, Subscription, TimedMute};
+use crate::model::{
+    ActorViewer, AtUri, Did, Mute, PostView, Redraft, StrongRef, Subscription, TimedMute,
+};
 use chrono::{DateTime, Utc};
 
 /// Turning something on or off.
@@ -38,6 +40,11 @@ pub enum Msg {
     AskDelete(AtUri),
     /// Delete was confirmed.
     Delete(AtUri),
+    /// "Delete and redraft" was picked for a post: say what is lost, and ask.
+    AskRedraft(AtUri),
+    /// It was confirmed: delete the post, then write it again.
+    Redraft,
+    CancelRedraft,
     Follow(Did, Toggle),
     Mute(Did, Mute),
     /// A mute was saved or refused.
@@ -73,6 +80,8 @@ pub enum Undo {
     Actor(Did, ActorChange, &'static str),
     /// Put a deleted post back.
     Delete(AtUri),
+    /// Put a post back that was deleted to be written again.
+    Redraft(Box<Redraft>),
     /// Show this as the pinned post again.
     Pin(Option<StrongRef>),
 }
@@ -113,6 +122,8 @@ pub enum Event {
     Removed(AtUri),
     /// The delete was refused: put the post back.
     PutBack(AtUri),
+    /// The post is gone: open what is kept of it in the composer.
+    Redraft(Box<Redraft>),
     /// Show this post as the one pinned to your profile.
     ShowPinned(Option<StrongRef>),
     /// The pinned post was saved: your posts list is fetched again.

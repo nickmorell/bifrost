@@ -18,6 +18,7 @@ impl Composer {
     /// Handles one message. `api` and `files` are cloned into the tasks that need them.
     pub fn update<A: ComposerApi, F: Attachments>(&mut self, msg: Msg, api: &A, files: &F) -> Out {
         match msg {
+            Msg::Opened => Update::task(self.after_edit(api)),
             Msg::Edit(action) => {
                 let edited = action.is_edit();
                 self.content.perform(action);

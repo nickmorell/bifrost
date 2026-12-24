@@ -7,7 +7,7 @@ use super::message::{Event, Known, Made, Msg, Toggle, Undo};
 use super::mute;
 use crate::api::service::ActionsApi;
 use crate::features::Update;
-use crate::model::{AtUri, Did, Mine, StrongRef, Subscription};
+use crate::model::{AtUri, Did, Mine, Redraft, StrongRef, Subscription};
 use iced::Task;
 
 type Out = Update<Msg, Event>;
@@ -91,14 +91,20 @@ impl Actions {
             }
             Msg::Delete(uri) => {
                 self.confirm_delete = None;
-                let api = api.clone();
-                let u = uri.clone();
-                write(
-                    Update::event(Event::Remove(uri.clone())),
-                    Undo::Delete(uri),
-                    async move { api.delete(&u).await },
-                )
+                delete(uri.clone(), Undo::Delete(uri), api)
             }
+            Msg::AskRedraft(uri) => {
+                self.redrafting = known.post(&uri).as_ref().map(Redraft::of);
+                Update::none()
+            }
+            Msg::CancelRedraft => {
+                self.redrafting = None;
+                Update::none()
+            }
+            Msg::Redraft => match self.redrafting.take() {
+                Some(post) => delete(post.uri.clone(), Undo::Redraft(Box::new(post)), api),
+                None => Update::none(),
+            },
             Msg::Follow(did, toggle) => relation(did, true, toggle, known, api),
             Msg::Block(did, toggle) => relation(did, false, toggle, known, api),
             Msg::Mute(did, what) => mute::set(did, what, known, api),
@@ -170,6 +176,9 @@ impl Actions {
                 Update::event(event).and(Event::Failed(action, e))
             }
             Msg::Done(Undo::Delete(uri), Ok(())) => Update::event(Event::Removed(uri)),
+            Msg::Done(Undo::Redraft(post), Ok(())) => {
+                Update::event(Event::Removed(post.uri.clone())).and(Event::Redraft(post))
+            }
             Msg::Done(Undo::Pin(_), Ok(())) => Update::event(Event::PinSaved),
             Msg::Done(_, Ok(())) => Update::none(),
             Msg::Done(undo, Err(e)) => {
@@ -178,6 +187,7 @@ impl Actions {
                     Undo::Thread(root, change, action) => (Event::Thread(root, change), action),
                     Undo::Actor(did, change, action) => (Event::Actor(did, change), action),
                     Undo::Delete(uri) => (Event::PutBack(uri), "delete the post"),
+                    Undo::Redraft(post) => (Event::PutBack(post.uri), "delete the post"),
                     Undo::Pin(before) => (Event::ShowPinned(before), "change the pinned post"),
                 };
                 Update::event(event).and(Event::Failed(action, e))
@@ -191,6 +201,16 @@ fn strong(uri: &AtUri, cid: &str) -> StrongRef {
         uri: uri.clone(),
         cid: cid.to_string(),
     }
+}
+
+/// Takes a post out of sight, then deletes it, putting it back with `undo` if refused.
+fn delete(uri: AtUri, undo: Undo, api: &impl ActionsApi) -> Out {
+    let api = api.clone();
+    write(
+        Update::event(Event::Remove(uri.clone())),
+        undo,
+        async move { api.delete(&uri).await },
+    )
 }
 
 /// Shows a change at once, then saves it, putting it back with `undo` if refused.
