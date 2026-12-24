@@ -3,7 +3,9 @@
 use super::change::{ActorChange, PostChange};
 use super::mute::Muting;
 use crate::api::ApiError;
-use crate::model::{ActorViewer, AtUri, Did, Mute, PostView, StrongRef, Subscription, TimedMute};
+use crate::model::{
+    ActorViewer, AtUri, Did, Mute, PostView, Redraft, StrongRef, Subscription, TimedMute,
+};
 use chrono::{DateTime, Utc};
 
 /// Turning something on or off.
@@ -26,17 +28,28 @@ pub enum Msg {
     Bookmark(AtUri, Toggle),
     /// Mute or unmute the thread whose first post is at this URI.
     MuteThread(AtUri, Toggle),
+    /// Mute the thread whose first post is at this URI for a day.
+    QuietThread(AtUri),
+    /// A thread was muted for a day, until then, or it was refused.
+    ThreadQuieted(AtUri, DateTime<Utc>, Result<(), ApiError>),
+    /// A thread's day is up and it was unmuted, or that failed and is tried again.
+    ThreadUnquieted(AtUri, Result<(), ApiError>),
     /// Pin a post to the top of your profile, or unpin it.
     Pin(AtUri, Toggle),
     /// Delete was pressed once: ask again.
     AskDelete(AtUri),
     /// Delete was confirmed.
     Delete(AtUri),
+    /// "Delete and redraft" was picked for a post: say what is lost, and ask.
+    AskRedraft(AtUri),
+    /// It was confirmed: delete the post, then write it again.
+    Redraft,
+    CancelRedraft,
     Follow(Did, Toggle),
     Mute(Did, Mute),
     /// A mute was saved or refused.
     Muted(Muting, Result<(), ApiError>),
-    /// End the timed mutes that are over by now.
+    /// End the timed mutes of accounts and threads that are over by now.
     EndMutes(DateTime<Utc>),
     /// Show someone even though you mute a list they are on.
     ShowDespiteList(Did, Toggle),
@@ -67,6 +80,8 @@ pub enum Undo {
     Actor(Did, ActorChange, &'static str),
     /// Put a deleted post back.
     Delete(AtUri),
+    /// Put a post back that was deleted to be written again.
+    Redraft(Box<Redraft>),
     /// Show this as the pinned post again.
     Pin(Option<StrongRef>),
 }
@@ -77,6 +92,8 @@ pub trait Known {
     fn actor(&self, did: &Did) -> Option<ActorViewer>;
     /// The timed mutes that are over.
     fn ended_mutes(&self, now: DateTime<Utc>) -> Vec<(Did, TimedMute)>;
+    /// The threads muted for a while whose time is up, by their first post.
+    fn ended_threads(&self, now: DateTime<Utc>) -> Vec<AtUri>;
     /// The post pinned to your profile.
     fn pinned(&self) -> Option<StrongRef>;
 }
@@ -92,6 +109,8 @@ pub enum Event {
     Actor(Did, ActorChange),
     /// Remember when the mute of an account ends, or that it has no end.
     MuteEnds(Did, Option<TimedMute>),
+    /// Remember when the thread starting at this URI is unmuted, or that it isn't.
+    ThreadMuteEnds(AtUri, Option<DateTime<Utc>>),
     /// Remember whether to show someone who is on a list you mute.
     ShowDespiteList(Did, bool),
     /// Take what an account reposted out of the feeds already loaded.
@@ -103,6 +122,8 @@ pub enum Event {
     Removed(AtUri),
     /// The delete was refused: put the post back.
     PutBack(AtUri),
+    /// The post is gone: open what is kept of it in the composer.
+    Redraft(Box<Redraft>),
     /// Show this post as the one pinned to your profile.
     ShowPinned(Option<StrongRef>),
     /// The pinned post was saved: your posts list is fetched again.

@@ -52,18 +52,17 @@ impl Client {
         Ok(NotifyPrefs::from_json(&prefs))
     }
 
-    /// Changes the notification setting of one kind.
-    pub async fn set_notify_pref(
+    /// Changes the notification settings of these kinds, in one call.
+    pub async fn set_notify_prefs(
         &self,
-        kind: NotifyKind,
-        pref: NotifyPref,
+        changes: Vec<(NotifyKind, NotifyPref)>,
     ) -> Result<(), ApiError> {
         xrpc!(self, |a| a
             .api
             .app
             .bsky
             .notification
-            .put_preferences_v2(conv(NotifyPrefs::change(kind, pref))?));
+            .put_preferences_v2(conv(NotifyPrefs::changes(&changes))?));
         Ok(())
     }
 
@@ -115,7 +114,7 @@ mod tests {
         let sent: Value = conv(&typed).unwrap();
         let prefs = NotifyPrefs::from_json(&sent);
         for kind in NotifyKind::ALL {
-            let change = NotifyPrefs::change(kind, prefs.get(kind).unwrap());
+            let change = NotifyPrefs::changes(&[(kind, prefs.get(kind).unwrap())]);
             let input: put_preferences_v2::Input = conv(&change).unwrap();
             let sent: Value = conv(&input).unwrap();
             assert_eq!(sent, change, "{kind:?}");

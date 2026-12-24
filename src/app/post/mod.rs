@@ -179,7 +179,7 @@ fn actions<'a>(
     let reposted = post.viewer.repost.is_some();
     let bookmarked = post.viewer.bookmarked;
     let count = |n: u64| (n > 0).then(|| compact(n));
-    let tally = |n: u64| (!app.settings.hide_counts).then(|| count(n)).flatten();
+    let tally = |n: u64| (!app.counts_hidden()).then(|| count(n)).flatten();
     let uri = &post.uri;
     let quote_off = post.viewer.embedding_disabled;
     let toggle = |on: bool| if on { Toggle::Off } else { Toggle::On };
@@ -214,7 +214,7 @@ fn actions<'a>(
                 items.push(ui::menu_item(
                     Icon::List,
                     match post.quote_count {
-                        _ if app.settings.hide_counts => "See quotes".to_string(),
+                        _ if app.counts_hidden() => "See quotes".to_string(),
                         1 => "See 1 quote".to_string(),
                         n => format!("See {} quotes", compact(n)),
                     },

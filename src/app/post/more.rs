@@ -81,6 +81,15 @@ pub(super) fn menu<'a>(app: &'a App, post: &'a PostView) -> Element<'a, Message>
     items.extend(app.collection_items(post));
     items.push(ui::menu_divider());
     if mine {
+        if !post.viewer.thread_muted {
+            items.push(ui::menu_item(
+                Icon::Clock,
+                "Quiet replies for a day",
+                Some(Message::Action(actions::Msg::QuietThread(
+                    thread_root(post).clone(),
+                ))),
+            ));
+        }
         let pinned = post.viewer.pinned
             || app
                 .me
@@ -114,6 +123,11 @@ pub(super) fn menu<'a>(app: &'a App, post: &'a PostView) -> Element<'a, Message>
             ))),
         ));
         items.push(ui::menu_divider());
+        items.push(ui::menu_item(
+            Icon::Pencil,
+            "Delete and redraft…",
+            Some(Message::Action(actions::Msg::AskRedraft(post.uri.clone()))),
+        ));
         items.push(if app.actions.confirm_delete() == Some(&post.uri) {
             ui::danger_item(
                 Icon::Trash,

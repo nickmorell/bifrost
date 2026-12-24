@@ -26,6 +26,11 @@ impl Known for App {
         self.kept_mutes().map_or_else(Vec::new, |k| k.ended(now))
     }
 
+    fn ended_threads(&self, now: DateTime<Utc>) -> Vec<AtUri> {
+        self.kept_mutes()
+            .map_or_else(Vec::new, |k| k.ended_threads(now))
+    }
+
     fn pinned(&self) -> Option<StrongRef> {
         self.me.as_ref().and_then(|m| m.pinned_post.clone())
     }
@@ -42,6 +47,8 @@ impl App {
                 | Msg::Done(..)
                 | Msg::Muted(..)
                 | Msg::EndMutes(..)
+                | Msg::ThreadQuieted(..)
+                | Msg::ThreadUnquieted(..)
                 | Msg::AskDelete(..)
         ) {
             self.popups.menu = None;
@@ -63,6 +70,9 @@ impl App {
             Event::Thread(root, change) => self.with_thread(&root, |p| change.apply(p)),
             Event::Actor(did, change) => self.with_actor(&did, |v| change.apply(v)),
             Event::MuteEnds(did, end) => self.change_mutes(|k| k.set_end(&did, end)),
+            Event::ThreadMuteEnds(root, until) => {
+                self.change_mutes(|k| k.set_thread_end(&root, until));
+            }
             Event::ShowDespiteList(did, on) => self.change_mutes(|k| k.show(&did, on)),
             Event::DropReposts(did) => self.timelines.drop_reposts_by(&did),
             Event::OpenList(uri) => {
@@ -84,6 +94,7 @@ impl App {
                     self.timelines.restore(removed);
                 }
             }
+            Event::Redraft(post) => return self.redraft(*post),
             Event::ShowPinned(pin) => self.show_pinned(pin),
             Event::PinSaved => {
                 self.toast = Some(

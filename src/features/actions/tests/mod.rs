@@ -1,6 +1,7 @@
 //! Actions: each change shows at once, is saved, and is put back if refused.
 
 mod mute;
+mod redraft;
 
 use super::*;
 use crate::api::ApiError;
@@ -42,7 +43,7 @@ impl ActionsApi for Fake {
         nothing()
     }
     fn mute_thread(&self, _: &AtUri, _: bool) -> impl Future<Output = Result<(), ApiError>> + Send {
-        nothing()
+        ready(self.answer.clone())
     }
     fn pin(&self, _: Option<StrongRef>) -> impl Future<Output = Result<(), ApiError>> + Send {
         nothing()
@@ -93,6 +94,7 @@ impl Cache {
             Event::Post(_, change) | Event::Thread(_, change) => change.apply(&mut self.post),
             Event::Actor(_, change) => change.apply(&mut self.actor),
             Event::MuteEnds(did, end) => self.kept.set_end(did, *end),
+            Event::ThreadMuteEnds(root, until) => self.kept.set_thread_end(root, *until),
             Event::ShowDespiteList(did, on) => self.kept.show(did, *on),
             _ => {}
         }
@@ -108,6 +110,9 @@ impl Known for Cache {
     }
     fn ended_mutes(&self, now: chrono::DateTime<chrono::Utc>) -> Vec<(Did, TimedMute)> {
         self.kept.ended(now)
+    }
+    fn ended_threads(&self, now: chrono::DateTime<chrono::Utc>) -> Vec<AtUri> {
+        self.kept.ended_threads(now)
     }
     fn pinned(&self) -> Option<StrongRef> {
         None

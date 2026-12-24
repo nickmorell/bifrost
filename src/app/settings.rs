@@ -253,7 +253,9 @@ impl settings::Host<Message> for App {
     }
 
     fn notify_prefs(&self) -> Element<'_, Message> {
-        self.notify_prefs.view().map(Message::NotifyPrefs)
+        self.notify_prefs
+            .view(self.quiet_on())
+            .map(Message::NotifyPrefs)
     }
 
     fn chats(&self) -> Element<'_, Message> {

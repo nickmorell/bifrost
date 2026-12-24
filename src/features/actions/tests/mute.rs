@@ -1,4 +1,4 @@
-//! Muting: for a while, only reposts, and exceptions to a muted list.
+//! Muting: for a while, only reposts, exceptions to a muted list, and threads for a day.
 
 use super::*;
 use crate::model::{Mute, MuteFor, TimedMute};
@@ -122,4 +122,48 @@ fn someone_a_list_mutes_can_be_shown_anyway() {
     let hide = press(&c, "Show them anyway");
     let _ = run(&mut Actions::default(), &mut c, hide);
     assert!(!c.kept.shows(&ann()));
+}
+
+#[test]
+fn quiet_replies_last_a_day_and_end_on_their_own() {
+    let (mut a, mut c) = (Actions::default(), cache());
+    answered(&mut a, &mut c, Msg::QuietThread(uri()), Ok(()));
+    assert!(c.post.viewer.thread_muted);
+    let until = c.kept.thread_until(&uri()).expect("its end is remembered");
+    let day = chrono::Duration::days(1);
+    assert!((until - chrono::Utc::now() - day).num_minutes().abs() <= 1);
+
+    let early = Msg::EndMutes(until - MuteFor::Hour.length());
+    assert!(answered(&mut a, &mut c, early, Ok(())).is_empty());
+
+    // Offline when the day is up: still muted, said to nobody, and tried again.
+    let events = answered(
+        &mut a,
+        &mut c,
+        Msg::EndMutes(until),
+        Err(ApiError::Other("offline".into())),
+    );
+    assert!(events.is_empty());
+    assert!(c.post.viewer.thread_muted);
+    answered(&mut a, &mut c, Msg::EndMutes(until), Ok(()));
+    assert!(!c.post.viewer.thread_muted);
+    assert!(!c.kept.any_timed(), "nothing left to end");
+}
+
+#[test]
+fn quiet_replies_refused_are_taken_back_and_unmuting_by_hand_forgets_the_day() {
+    let (mut a, mut c) = (Actions::default(), cache());
+    let events = answered(
+        &mut a,
+        &mut c,
+        Msg::QuietThread(uri()),
+        Err(ApiError::Other("no".into())),
+    );
+    assert!(!c.post.viewer.thread_muted);
+    assert!(events.iter().any(|e| matches!(e, Event::Failed(..))));
+    assert!(!c.kept.any_timed());
+
+    answered(&mut a, &mut c, Msg::QuietThread(uri()), Ok(()));
+    let _ = run(&mut a, &mut c, Msg::MuteThread(uri(), Toggle::Off));
+    assert!(c.kept.thread_until(&uri()).is_none());
 }

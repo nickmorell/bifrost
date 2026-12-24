@@ -112,6 +112,9 @@ impl App {
         if let Some(update) = self.update_link(rail) {
             col = col.push(update);
         }
+        if self.quiet_on() {
+            col = col.push(quiet_marker(rail));
+        }
         if let Some(me) = &self.me {
             // Your picture in a red ring while you are live, as the Bluesky app shows it.
             let now = chrono::Utc::now().to_rfc3339();
@@ -173,5 +176,28 @@ impl App {
         } else {
             link.into()
         })
+    }
+}
+
+/// Says Quiet mode is on; pressing it turns Quiet mode off.
+fn quiet_marker<'a>(rail: bool) -> Element<'a, Message> {
+    let label = "Quiet mode is on. Turn it off";
+    let mut content = row![icon(Icon::BellOff, icon_size::M, Tone::Accent)]
+        .spacing(gap::S)
+        .align_y(Alignment::Center);
+    if !rail {
+        content = content.push(text(label).size(size::SMALL));
+    }
+    let link = button(container(content).center_x(Length::Fill))
+        .width(Length::Fill)
+        .padding(gap::S)
+        .style(theme::row_button)
+        .on_press(Message::NotifyPrefs(crate::app::notify_prefs::Msg::Quiet(
+            false,
+        )));
+    if rail {
+        ui::tip(link, label)
+    } else {
+        link.into()
     }
 }
