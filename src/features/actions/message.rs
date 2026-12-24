@@ -28,6 +28,12 @@ pub enum Msg {
     Bookmark(AtUri, Toggle),
     /// Mute or unmute the thread whose first post is at this URI.
     MuteThread(AtUri, Toggle),
+    /// Mute the thread whose first post is at this URI for a day.
+    QuietThread(AtUri),
+    /// A thread was muted for a day, until then, or it was refused.
+    ThreadQuieted(AtUri, DateTime<Utc>, Result<(), ApiError>),
+    /// A thread's day is up and it was unmuted, or that failed and is tried again.
+    ThreadUnquieted(AtUri, Result<(), ApiError>),
     /// Pin a post to the top of your profile, or unpin it.
     Pin(AtUri, Toggle),
     /// Delete was pressed once: ask again.
@@ -43,7 +49,7 @@ pub enum Msg {
     Mute(Did, Mute),
     /// A mute was saved or refused.
     Muted(Muting, Result<(), ApiError>),
-    /// End the timed mutes that are over by now.
+    /// End the timed mutes of accounts and threads that are over by now.
     EndMutes(DateTime<Utc>),
     /// Show someone even though you mute a list they are on.
     ShowDespiteList(Did, Toggle),
@@ -86,6 +92,8 @@ pub trait Known {
     fn actor(&self, did: &Did) -> Option<ActorViewer>;
     /// The timed mutes that are over.
     fn ended_mutes(&self, now: DateTime<Utc>) -> Vec<(Did, TimedMute)>;
+    /// The threads muted for a while whose time is up, by their first post.
+    fn ended_threads(&self, now: DateTime<Utc>) -> Vec<AtUri>;
     /// The post pinned to your profile.
     fn pinned(&self) -> Option<StrongRef>;
 }
@@ -101,6 +109,8 @@ pub enum Event {
     Actor(Did, ActorChange),
     /// Remember when the mute of an account ends, or that it has no end.
     MuteEnds(Did, Option<TimedMute>),
+    /// Remember when the thread starting at this URI is unmuted, or that it isn't.
+    ThreadMuteEnds(AtUri, Option<DateTime<Utc>>),
     /// Remember whether to show someone who is on a list you mute.
     ShowDespiteList(Did, bool),
     /// Take what an account reposted out of the feeds already loaded.

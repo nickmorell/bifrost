@@ -64,10 +64,15 @@ impl Actions {
                 } else {
                     "Thread unmuted."
                 };
+                // Muted or unmuted by hand, a thread no longer ends on its own.
                 let shown = Update::event(Event::Thread(root.clone(), PostChange::ThreadMuted(on)))
+                    .and(Event::ThreadMuteEnds(root.clone(), None))
                     .and(Event::Toast(toast.into()));
                 write(shown, undo, async move { api.mute_thread(&root, on).await })
             }
+            Msg::QuietThread(root) => mute::quiet_thread(root, api),
+            Msg::ThreadQuieted(root, until, result) => mute::thread_quieted(root, until, result),
+            Msg::ThreadUnquieted(root, result) => mute::thread_unquieted(root, result),
             Msg::Pin(uri, toggle) => {
                 let Some(post) = known.post(&uri) else {
                     return Update::none();

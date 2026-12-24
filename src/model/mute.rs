@@ -70,6 +70,8 @@ pub struct KeptMutes {
     timed: BTreeMap<Did, TimedMute>,
     /// People shown even though a list you mute has them on it.
     shown: BTreeSet<Did>,
+    /// Threads muted for a while, by their first post, and when they are unmuted.
+    threads: BTreeMap<AtUri, DateTime<Utc>>,
 }
 
 impl KeptMutes {
@@ -93,7 +95,25 @@ impl KeptMutes {
 
     /// Whether any mute is waiting to end.
     pub fn any_timed(&self) -> bool {
-        !self.timed.is_empty()
+        !self.timed.is_empty() || !self.threads.is_empty()
+    }
+
+    /// Remembers when the thread starting at `root` is unmuted, or that it isn't.
+    pub fn set_thread_end(&mut self, root: &AtUri, until: Option<DateTime<Utc>>) {
+        match until {
+            Some(t) => _ = self.threads.insert(root.clone(), t),
+            None => _ = self.threads.remove(root),
+        }
+    }
+
+    pub fn thread_until(&self, root: &str) -> Option<DateTime<Utc>> {
+        self.threads.get(root).copied()
+    }
+
+    /// The threads whose time is up.
+    pub fn ended_threads(&self, now: DateTime<Utc>) -> Vec<AtUri> {
+        let over = self.threads.iter().filter(|(_, until)| **until <= now);
+        over.map(|(root, _)| root.clone()).collect()
     }
 
     /// Whether `did` is shown despite being on a list you mute.
@@ -135,6 +155,27 @@ mod tests {
         kept.set_end(&ann, None);
         assert_eq!(kept.until(&ann), None);
         assert!(kept.any_timed(), "bob's is still running");
+    }
+
+    #[test]
+    fn quiet_threads_end_once_their_day_is_up() {
+        let now = DateTime::<Utc>::UNIX_EPOCH;
+        let root = AtUri::new("did:plc:me", "app.bsky.feed.post", "1");
+        let mut kept = KeptMutes::default();
+        kept.set_thread_end(&root, Some(now + Duration::days(1)));
+        assert!(kept.any_timed());
+        assert!(kept.ended_threads(now).is_empty());
+        assert_eq!(
+            kept.ended_threads(now + Duration::days(1)),
+            std::slice::from_ref(&root)
+        );
+
+        let json = serde_json::to_string(&kept).unwrap();
+        let read: KeptMutes = serde_json::from_str(&json).unwrap();
+        assert_eq!(read.thread_until(&root), Some(now + Duration::days(1)));
+
+        kept.set_thread_end(&root, None);
+        assert!(!kept.any_timed());
     }
 
     #[test]
