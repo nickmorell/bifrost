@@ -154,6 +154,11 @@ fn the_moderation_row_opens_moderation() {
     let mut s = Screen::default();
     assert!(matches!(press(&s, "Moderation")[..], [Msg::Moderation]));
     assert_eq!(s.update(Msg::Moderation).events, [Event::Moderation]);
+    assert!(matches!(
+        press(&s, "Find your people")[..],
+        [Msg::FindPeople]
+    ));
+    assert_eq!(s.update(Msg::FindPeople).events, [Event::FindPeople]);
 }
 
 #[test]

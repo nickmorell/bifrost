@@ -1,6 +1,9 @@
 //! The HTTP client atrium sends Bluesky and chat calls through. It hands every request
 //! to the shared [`Transport`], so XRPC calls use the same connection pool, timeouts and
 //! response size cap as every other request BiFrost makes.
+//!
+//! atrium can't add a header to one call, so [`with_headers`] adds them to the XRPC
+//! requests a future makes while it runs.
 
 use crate::net::{self, MAX_RESPONSE, Method, Request, Transport};
 use atrium_api::xrpc::http::{self, Response};
@@ -34,6 +37,16 @@ impl Xrpc {
 
 type BoxError = Box<dyn Error + Send + Sync + 'static>;
 
+tokio::task_local! {
+    static EXTRA: Vec<(String, String)>;
+}
+
+/// Runs `call`, adding `headers` to every XRPC request it sends (not to sign-in or
+/// token requests).
+pub async fn with_headers<F: Future>(headers: Vec<(String, String)>, call: F) -> F::Output {
+    EXTRA.scope(headers, call).await
+}
+
 /// atrium's request as a plain transport request.
 fn to_request(request: http::Request<Vec<u8>>) -> Result<Request, BoxError> {
     let (parts, body) = request.into_parts();
@@ -42,11 +55,14 @@ fn to_request(request: http::Request<Vec<u8>>) -> Result<Request, BoxError> {
         http::Method::POST => Method::Post,
         other => return Err(format!("unsupported method {other}").into()),
     };
-    let headers = parts
+    let mut headers: Vec<(String, String)> = parts
         .headers
         .iter()
         .filter_map(|(k, v)| Some((k.to_string(), v.to_str().ok()?.to_string())))
         .collect();
+    if parts.uri.path().starts_with("/xrpc/") {
+        _ = EXTRA.try_with(|extra| headers.extend(extra.iter().cloned()));
+    }
     Ok(Request {
         url: url::Url::parse(&parts.uri.to_string())?,
         body: (method == Method::Post).then_some(body),
@@ -148,6 +164,29 @@ mod tests {
                 .headers
                 .contains(&("content-type".into(), "application/json".into()))
         );
+    }
+
+    #[tokio::test]
+    async fn extra_headers_go_only_on_xrpc_calls_made_inside() {
+        let net = leak(Fake::default().reply(200, "").reply(200, "").reply(200, ""));
+        let xrpc = Xrpc::over("https://pds.test", net);
+        let get = |path: &str| {
+            http::Request::builder()
+                .uri(format!("https://pds.test{path}"))
+                .body(Vec::new())
+                .unwrap()
+        };
+        let topics = vec![("x-bsky-topics".to_string(), "art,dev".to_string())];
+        with_headers(topics.clone(), async {
+            xrpc.send_http(get("/xrpc/a.b.c")).await.unwrap();
+            xrpc.send_http(get("/oauth/token")).await.unwrap();
+        })
+        .await;
+        xrpc.send_http(get("/xrpc/a.b.c")).await.unwrap();
+        let seen = net.seen();
+        assert!(seen[0].headers.contains(&topics[0]));
+        assert!(!seen[1].headers.contains(&topics[0]));
+        assert!(!seen[2].headers.contains(&topics[0]));
     }
 
     #[tokio::test]

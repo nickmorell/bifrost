@@ -51,6 +51,9 @@ pub struct Preferences {
     pub interaction: Interaction,
     /// Leave out the blue verification checks beside names.
     pub hide_verification_badges: bool,
+    /// The topics picked when joining (Bluesky's interest ids, such as `art`), which
+    /// shape the starter packs and feeds Bluesky suggests.
+    pub interests: Vec<String>,
     /// The preferences exactly as the server sent them, so edits keep everything
     /// BiFrost does not understand.
     pub raw: Vec<Value>,
@@ -62,6 +65,7 @@ const LABEL: &str = "app.bsky.actor.defs#contentLabelPref";
 const MUTED_WORDS: &str = "app.bsky.actor.defs#mutedWordsPref";
 const POST_INTERACTION: &str = "app.bsky.actor.defs#postInteractionSettingsPref";
 const VERIFICATION: &str = "app.bsky.actor.defs#verificationPrefs";
+const INTERESTS: &str = "app.bsky.actor.defs#interestsPref";
 
 impl LabelVisibility {
     pub fn as_str(&self) -> &'static str {
@@ -149,6 +153,15 @@ impl Preferences {
                         )
                         .quotes,
                     };
+                }
+                INTERESTS => {
+                    out.interests = p
+                        .get("tags")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|t| t.as_str().map(str::to_string))
+                        .collect();
                 }
                 VERIFICATION => {
                     out.hide_verification_badges = p
@@ -245,6 +258,7 @@ mod tests {
             PrefEdit::Label("porn".into(), LabelVisibility::Warn),
             PrefEdit::MuteWord("#Spoilers ".into()),
             PrefEdit::HideVerificationBadges(true),
+            PrefEdit::Interests(vec!["art".into(), "dev".into()]),
             PrefEdit::MuteWord("spoilers".into()),
             PrefEdit::MoveFeed(g(3), -1),
             PrefEdit::PinFeed(g(2), true),
@@ -256,6 +270,7 @@ mod tests {
         let p = Preferences::from_json(&raw);
         assert_eq!(raw[0]["birthDate"], "2000-01-01");
         assert!(p.adult_content_enabled);
+        assert_eq!(p.interests, ["art", "dev"]);
         assert_eq!(
             p.content_labels,
             vec![("porn".into(), None, LabelVisibility::Warn)]

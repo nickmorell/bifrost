@@ -35,6 +35,8 @@ pub enum Msg {
     DataSaver(bool),
     /// The Moderation row was pressed.
     Moderation,
+    /// The Find your people row was pressed.
+    FindPeople,
     /// "Check automatically" was switched.
     CheckUpdates(bool),
     /// "Check for updates" was pressed.
@@ -90,6 +92,8 @@ pub enum Event {
     DataSaver(bool),
     /// Open the Moderation screen.
     Moderation,
+    /// Open Find your people.
+    FindPeople,
     /// Save whether BiFrost looks for a newer version, and look now when it does.
     CheckUpdates(bool),
     /// Look for a newer version once, now.
