@@ -2,9 +2,9 @@
 
 use super::{
     ProfileTab, account, actions, articles, atstore, cards, chat, collections, compose, composer,
-    deck, drafts, feeds, filters, interaction, lists, live, login, moderation, music, nav,
-    notifications, notify_prefs, people, pictures, popups, prefs, privacy, search, stats, thread,
-    timeline, translate, tray, updates, video, viewer, window,
+    deck, drafts, feeds, filters, find_people, interaction, lists, live, login, moderation, music,
+    nav, notifications, notify_prefs, people, pictures, popups, prefs, privacy, search, stats,
+    thread, timeline, translate, tray, updates, video, viewer, window,
 };
 use crate::api::QuoteSort;
 pub use crate::features::actions::Toggle;
@@ -61,6 +61,8 @@ pub enum Route {
     Offline,
     /// What your posts of the last month did.
     Stats,
+    /// Topics to pick and starter packs suggested for them.
+    FindPeople,
 }
 
 impl Route {
@@ -156,4 +158,5 @@ pub enum Message {
     Collections(collections::Msg),
     Privacy(privacy::Msg),
     Stats(stats::Msg),
+    FindPeople(find_people::Msg),
 }

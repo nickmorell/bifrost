@@ -1,12 +1,11 @@
 //! Starter pack pages, the Lists screen, and list and pack cards.
 
 use super::{confirm_delete, members, people, retry};
-use crate::components::{self as ui, Icon, compact, ghost, icon, icon_button, pill, status};
-use crate::features::Pictures;
+use crate::components::{self as ui, Icon, compact, ghost, icon_button, pill, status};
 use crate::features::lists::{Lists, Msg};
+use crate::features::{Pictures, pack_card};
 use crate::model::{AtUri, Did, FeedSource, ListInfo};
-use crate::theme::icon_size;
-use crate::theme::{self, Tone, gap, size};
+use crate::theme::{self, gap, size};
 use iced::widget::{Column, Row, button, column, container, row, space, text};
 use iced::{Alignment, Element, Length};
 
@@ -207,35 +206,7 @@ impl Lists {
             Some(Ok(packs)) => {
                 let mut c = Column::new().spacing(gap::XXS).padding([0.0, gap::M]);
                 for p in packs {
-                    let mut info = column![
-                        text(&p.record.name).size(size::BODY).font(theme::SEMIBOLD),
-                        ui::faint(match p.list_item_count {
-                            Some(n) => format!("Starter pack · {} people", compact(n)),
-                            None => "Starter pack".into(),
-                        })
-                        .size(size::CAPTION),
-                    ]
-                    .spacing(gap::XXS);
-                    if let Some(d) = p.record.description.as_deref().filter(|d| !d.is_empty()) {
-                        info = info.push(ui::muted(d.to_string()));
-                    }
-                    c = c.push(
-                        button(
-                            row![
-                                container(icon(Icon::Users, icon_size::XXL, Tone::Accent))
-                                    .center_x(44)
-                                    .center_y(44)
-                                    .style(theme::raised),
-                                info.width(Length::Fill)
-                            ]
-                            .spacing(gap::M)
-                            .align_y(Alignment::Center),
-                        )
-                        .width(Length::Fill)
-                        .padding(gap::S + 2.0)
-                        .style(theme::row_button)
-                        .on_press(Msg::OpenPack(p.uri.clone())),
-                    );
+                    c = c.push(pack_card(p, Msg::OpenPack(p.uri.clone())));
                 }
                 c.into()
             }

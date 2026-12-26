@@ -85,6 +85,7 @@ impl App {
                 Event::Moderation => {
                     self.handle(Message::Nav(nav::Msg::OpenRoute(Route::Moderation)))
                 }
+                Event::FindPeople => self.open_find_people(),
                 Event::CheckUpdates(on) => self.set_check_updates(on),
                 Event::CheckNow => self.updates_update(super::updates::Msg::CheckNow),
                 Event::InstallUpdates(on) => self.set_install_updates(on),

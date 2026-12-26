@@ -21,6 +21,7 @@ mod deck;
 mod drafts;
 mod feeds;
 mod filters;
+mod find_people;
 mod images;
 mod interaction;
 mod keys;
@@ -179,6 +180,7 @@ pub struct App {
     offline: bool,
     collections: collections::Collections,
     privacy: privacy::Privacy,
+    find_people: find_people::Finder,
     stats: stats::Mine,
     /// Stops a browser sign-in that is waiting for the person.
     sign_in_abort: Option<iced::task::Handle>,
@@ -252,6 +254,7 @@ impl App {
             offline: false,
             collections: collections::Collections::load(),
             privacy: privacy::Privacy::default(),
+            find_people: find_people::Finder::default(),
             stats: stats::Mine::default(),
             sign_in_abort: None,
             toast: None,
@@ -360,6 +363,7 @@ impl App {
             Message::Music(msg) => self.music_update(msg),
             Message::Collections(msg) => self.collections_update(msg),
             Message::Privacy(msg) => self.privacy_update(msg),
+            Message::FindPeople(msg) => self.find_people_update(msg),
             Message::Stats(msg) => self.stats_update(msg),
             Message::Composer(msg) => self.composer_update(msg),
             Message::Search(msg) => self.search_update(msg),

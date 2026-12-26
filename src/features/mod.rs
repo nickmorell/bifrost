@@ -21,6 +21,7 @@ pub mod login;
 pub mod moderation;
 pub mod notifications;
 pub mod notify_prefs;
+pub mod onboarding;
 pub mod people;
 pub mod prefs;
 pub mod privacy;
@@ -60,6 +61,46 @@ pub fn row_avatar<'a, M: 'a>(
     } else {
         crate::components::avatar(pic, size)
     }
+}
+
+/// A starter pack as a card that opens it with `open`.
+pub fn pack_card<'a, M: Clone + 'a>(
+    p: &'a crate::model::StarterPackBasic,
+    open: M,
+) -> iced::Element<'a, M> {
+    use crate::components::{self as ui, Icon, compact, icon};
+    use crate::theme::{self, Tone, gap, icon_size, size};
+    use iced::widget::{button, column, container, row, text};
+    use iced::{Alignment, Length};
+
+    let mut info = column![
+        text(&p.record.name).size(size::BODY).font(theme::SEMIBOLD),
+        ui::faint(match p.list_item_count {
+            Some(n) => format!("Starter pack · {} people", compact(n)),
+            None => "Starter pack".into(),
+        })
+        .size(size::CAPTION),
+    ]
+    .spacing(gap::XXS);
+    if let Some(d) = p.record.description.as_deref().filter(|d| !d.is_empty()) {
+        info = info.push(ui::muted(d.to_string()));
+    }
+    button(
+        row![
+            container(icon(Icon::Users, icon_size::XXL, Tone::Accent))
+                .center_x(44)
+                .center_y(44)
+                .style(theme::raised),
+            info.width(Length::Fill)
+        ]
+        .spacing(gap::M)
+        .align_y(Alignment::Center),
+    )
+    .width(Length::Fill)
+    .padding(gap::S + 2.0)
+    .style(theme::row_button)
+    .on_press(open)
+    .into()
 }
 
 /// What a feature's views need from the app around them.

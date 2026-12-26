@@ -27,7 +27,8 @@ impl App {
                     });
                 let names = self.feeds_update(feeds::Msg::Reset);
                 // Re-check the home timeline now that moderation preferences are known.
-                Task::batch([names, self.load_current(false)])
+                let home = self.load_current(false);
+                Task::batch([names, home, self.find_people_prefs_loaded()])
             }
             Msg::Save(msg) => {
                 let out = self.pref_saver.update(msg, &mut self.prefs, &self.client);

@@ -48,6 +48,7 @@ impl App {
             Route::Collection(id) => self.collection_title(*id),
             Route::Offline => "Offline reading".into(),
             Route::Stats => "Your stats".into(),
+            Route::FindPeople => "Find your people".into(),
         };
         let mut bar = Row::new()
             .spacing(gap::S)
@@ -190,6 +191,7 @@ impl App {
             Route::Collection(id) => self.collection_view(*id),
             Route::Offline => self.offline_view(),
             Route::Stats => self.stats_view(),
+            Route::FindPeople => self.find_people_view(),
         };
         // The Live screens use the whole width, so their title lines up with them.
         let bar = if matches!(route, Route::Live | Route::Channel(_)) {
