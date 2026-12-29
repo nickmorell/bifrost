@@ -46,6 +46,8 @@ Website: [nickmorell.github.io/bifrost](https://nickmorell.github.io/bifrost/).
   number of likes
 - Grouped notifications, with optional desktop notifications and a tray icon. Turn on the bell on a profile
   to hear when someone posts, and change Bluesky's own notification settings in Settings
+- Quiet mode for when a post gets too much attention: only people you follow notify you, counts are hidden,
+  and turning it off puts your settings back. Or quiet the replies to one of your posts for a day
 - Profiles with their links, pronouns, support buttons and Bluesky's verification checks, custom feeds, lists
   and starter packs
 - Thread posts numbered "2/5", an "edited" mark on edited posts, a robot beside automated accounts, and an
@@ -78,6 +80,8 @@ Website: [nickmorell.github.io/bifrost](https://nickmorell.github.io/bifrost/).
   and quote rules
 - Your own posting statistics, computed on your computer
 - Several accounts, signing in with OAuth or an app password
+- Find your people: pick topics you care about and see the starter packs Bluesky suggests for them, offered
+  when a new account first signs in and any time from Settings
 - Dark, light and match-system themes, text size zoom, and a data saver mode
 - Pick the speakers or headphones videos, live streams and music play through
 
