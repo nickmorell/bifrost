@@ -28,7 +28,7 @@ openh264 = "0.9"
 reqwest = { version = "0.13", features = ["json"] }
 rfd = "0.18.0"
 rodio = { version = "0.23", default-features = false, features = ["playback"] }
-rpassword = "7.5.4"
+rpassword = "8.0.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
 # The checksum of a downloaded update.
